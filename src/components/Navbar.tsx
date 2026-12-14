@@ -3,6 +3,8 @@ import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { ArrowUpRight, ChevronDown, Menu, X } from "lucide-react";
 import Logo from "./Logo";
+import capIcon from "../assets/Icon/contact/classes.png";
+import codeIcon from "../assets/Icon/contact/code.png";
 import { Button } from "./ui";
 import { cn } from "../lib/utils";
 
@@ -38,13 +40,18 @@ const items: Item[] = [
   { label: "Contact", to: "/contact" },
 ];
 
-/* Academy and Development each have their own menu, with one link across to the other. */
-const sideMenus: Record<Exclude<Side, "main">, { home: string; name: string; cta: string; other: { label: string; to: string }; items: Item[] }> = {
+/* The button across to the other side wears that side's colour, the same as its card on the welcome page. */
+const crossStyle = "items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-gradient-to-r font-semibold text-white transition duration-300 hover:-translate-y-0.5 hover:brightness-110";
+const toAcademy = { label: "Academy", to: "/academy", icon: capIcon, color: "from-[#1b55d4] to-[#0a86e0]" };
+const toDevelopment = { label: "Development", to: "/studio", icon: codeIcon, color: "from-[#7b2fc0] to-[#4f2f9e]" };
+
+/* Academy and Development each have their own menu, with one button across to the other. */
+const sideMenus: Record<Exclude<Side, "main">, { home: string; name: string; cta: string; other: typeof toAcademy; items: Item[] }> = {
   academy: {
     home: "/academy",
     name: "Academy",
     cta: "Enroll Now",
-    other: { label: "Development", to: "/studio" },
+    other: toDevelopment,
     items: [
       { label: "Courses", to: "/courses" },
       { label: "Workshops", to: "/workshops" },
@@ -57,7 +64,7 @@ const sideMenus: Record<Exclude<Side, "main">, { home: string; name: string; cta
     home: "/studio",
     name: "Development",
     cta: "Build Your App",
-    other: { label: "Academy", to: "/academy" },
+    other: toAcademy,
     items: [
       { label: "Services", to: "/services" },
       { label: "Our Stack", to: "/stack" },
@@ -149,12 +156,13 @@ export default function Navbar() {
 
         <div className="hidden items-center gap-3 lg:flex">
           {own && (
-            <Link to={own.other.to} className="flex items-center gap-1 rounded-lg px-2 py-2 text-[15px] font-semibold text-brand">
+            <Link to={own.other.to} className={cn("flex min-h-11 px-4 text-[15px]", crossStyle, own.other.color)}>
+              <img src={own.other.icon} alt="" className="h-5 w-5 brightness-0 invert" />
               {own.other.label}
               <ArrowUpRight size={15} />
             </Link>
           )}
-          <Button to={contact} variant={side === "studio" ? "primary" : "outline"} className="min-h-11 px-5 py-2 text-[15px]">{cta}</Button>
+          <Button to={contact} variant={own ? "primary" : "outline"} className="min-h-11 px-5 py-2 text-[15px]">{cta}</Button>
         </div>
 
         <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} aria-label={open ? "Close menu" : "Open menu"} className="grid h-11 w-11 place-items-center rounded-lg border border-line lg:hidden">
@@ -185,7 +193,8 @@ export default function Navbar() {
           <div className="wrap pb-10">
             <Button to={contact} className="w-full">{cta}</Button>
             {own && (
-              <Link to={own.other.to} className="mt-4 flex items-center justify-center gap-1 py-2 font-semibold text-brand">
+              <Link to={own.other.to} className={cn("mt-3 flex min-h-12 w-full", crossStyle, own.other.color)}>
+                <img src={own.other.icon} alt="" className="h-5 w-5 brightness-0 invert" />
                 Go to {own.other.label}
                 <ArrowUpRight size={16} />
               </Link>
