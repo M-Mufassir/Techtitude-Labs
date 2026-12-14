@@ -1,100 +1,108 @@
 import { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { ArrowUpRight, Filter } from "lucide-react";
 import Reveal from "../components/Reveal";
+import { Button, Chip, CtaBand, Section } from "../components/ui";
 import { Icon } from "../lib/icons";
-import { studentShowcaseFilters, studentShowcaseProjects } from "../data/content";
+import { studentBuilds, studentShowcaseFilters, studentShowcaseProjects as defaultProjects } from "../data/content";
+import sparkles from "../assets/academy/icons/sparkles.webp";
+import { styled, useBlock } from "../lib/api";
+import { Icon as Art, useAcademyTheme, heroHeight } from "../components/academy";
+import { cn } from "../lib/utils";
+import { usePhotos } from "../data/photos";
+
+/* The kinds of work students have built so far. */
+const areas = [
+  { title: "Practicals", text: "O/L and A/L ICT", icon: "BookOpen" },
+  { title: "AI & embedded", text: "Arduino and OpenCV", icon: "Cpu" },
+  { title: "Web development", text: "HTML websites", icon: "Code2" },
+];
+
+function Hero() {
+  const photo = usePhotos("galleryImages");
+  return (
+    <section className={cn("overflow-hidden pt-28 md:pt-32", heroHeight)}>
+      <div className="wrap grid items-center gap-10 lg:grid-cols-[1fr_1fr] lg:gap-12">
+        <div className="rise">
+          <p className="mb-5 inline-flex rounded-full bg-tile px-4 py-1.5 text-sm font-medium text-soft">Innovation Lab</p>
+          <h1 className="font-display text-[2.75rem] font-bold leading-[1.08] tracking-tight text-deep sm:text-7xl">
+            Proof of <span className="hl">Work.</span>
+            <Art src={sparkles} className="ml-3 inline h-10 w-10" />
+          </h1>
+          <p className="mt-6 max-w-md leading-relaxed text-soft">Explore the production-ready applications, AI pipelines, and systems engineered by our students in the Academy.</p>
+          <div className="mt-7 flex flex-wrap gap-3">
+            <Button to="/student-showcase#projects" arrow className="px-7">Explore Projects</Button>
+            <Button to="/academy/contact" variant="outline" className="px-7">Join a Class</Button>
+          </div>
+          <ul className="mt-8 grid max-w-md grid-cols-3 gap-3">
+            {areas.map((a) => (
+              <li key={a.title} className="rounded-3xl bg-tile p-3 sm:p-4">
+                <span className="grid h-9 w-9 place-items-center rounded-xl bg-white text-brand"><Icon name={a.icon} size={18} /></span>
+                <p className="mt-3 text-sm font-bold leading-snug text-deep">{a.title}</p>
+                <p className="mt-1 text-xs text-soft">{a.text}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <ul className="rise grid grid-cols-2 items-start gap-4 [animation-delay:0.12s]" aria-label="Recent student builds">
+          {studentBuilds.map((b, i) => (
+            <li key={b.id} className={cn("rounded-3xl bg-tile p-2.5", i % 2 === 1 && "mt-12")}>
+              <img src={photo[b.imageKey as keyof typeof photo]} alt={b.title} className="aspect-[4/5] w-full rounded-2xl object-cover object-top" />
+              <div className="px-2 py-3">
+                <p className="font-bold text-deep">{b.title}</p>
+                <p className="mt-0.5 text-sm text-soft">{b.student} · {b.category}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}
 
 export default function StudentShowcase() {
-  const [activeFilter, setActiveFilter] = useState("All");
-
-  const filteredProjects = studentShowcaseProjects.filter(
-    (p) => activeFilter === "All" || p.category === activeFilter
-  );
+  useAcademyTheme();
+  const [filter, setFilter] = useState("All");
+  const projects = styled(useBlock<(Partial<(typeof defaultProjects)[number]> & { image?: string })[]>("studentShowcase", defaultProjects), defaultProjects);
+  // "AI" should also match categories such as "AI & Embedded System Model".
+  const visible = projects.filter((p) => filter === "All" || p.category.split(/\W+/).includes(filter));
 
   return (
-    <div className="min-h-screen bg-[#070B14] text-white pt-32 pb-24 selection:bg-[#00AEEF]/30">
-      <div className="max-w-7xl mx-auto px-6">
-        
-        {/* HEADER SECTION */}
-        <section className="mb-20">
-          <Reveal>
-            <span className="px-4 py-1.5 rounded-full border border-[#00AEEF]/30 bg-[#00AEEF]/10 text-[#00AEEF] text-xs font-mono tracking-widest uppercase mb-6 inline-block">
-              Innovation Lab
-            </span>
-            <div className="flex flex-col md:flex-row md:items-end justify-between gap-8">
-              <div>
-                <h1 className="text-5xl md:text-6xl font-bold font-display tracking-tight mb-4">
-                  Proof of <span className="text-transparent bg-clip-text bg-gradient-to-r from-white via-[#00AEEF] to-white">Work.</span>
-                </h1>
-                <p className="text-[#8A99AD] text-lg max-w-xl">
-                  Explore the production-ready applications, AI pipelines, and systems engineered by our students in the Academy.
-                </p>
-              </div>
-              
-              {/* FILTERS */}
-              <div className="flex items-center gap-2 overflow-x-auto pb-2 md:pb-0 scrollbar-hide">
-                <Filter size={16} className="text-[#8A99AD] mr-2 hidden sm:block" />
-                {studentShowcaseFilters.map(f => (
-                  <button
-                    key={f}
-                    onClick={() => setActiveFilter(f)}
-                    className={`px-5 py-2 rounded-full text-sm font-bold font-display transition-all duration-300 whitespace-nowrap ${
-                      activeFilter === f 
-                        ? 'bg-[#00AEEF] text-[#070B14] shadow-[0_0_15px_rgba(0,174,239,0.3)]' 
-                        : 'border border-white/10 hover:bg-white/5 text-[#8A99AD] hover:text-white'
-                    }`}
-                  >
-                    {f}
-                  </button>
-                ))}
-              </div>
-            </div>
-          </Reveal>
-        </section>
-
-        {/* BENTO WALL */}
-        <section>
-          <motion.div layout className="grid grid-cols-1 md:grid-cols-3 gap-6 auto-rows-[250px]">
-            <AnimatePresence>
-              {filteredProjects.map((project, idx) => (
-                <motion.div
-                  key={project.id}
-                  layout
-                  initial={{ opacity: 0, scale: 0.9 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.9 }}
-                  transition={{ duration: 0.4, delay: idx * 0.05 }}
-                  className={`relative group rounded-3xl border border-white/5 overflow-hidden ${project.bg} ${project.colSpan}`}
-                >
-                  <div className="absolute inset-0 p-8 flex flex-col justify-between z-10">
-                    <div className="flex items-start justify-between">
-                      <div className="w-14 h-14 rounded-2xl bg-[#070B14] border border-white/10 flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform duration-500">
-                        <Icon name={project.icon} size={32} className={project.iconClass} />
-                      </div>
-                      <span className="px-3 py-1 rounded-md bg-[#070B14]/50 border border-white/5 font-mono text-xs text-[#8A99AD] backdrop-blur-sm">
-                        {project.category}
-                      </span>
+    <>
+      <Hero />
+      <Section tone="tint" id="projects">
+        <div className="mb-10 flex flex-wrap gap-2" role="group" aria-label="Filter projects">
+          {studentShowcaseFilters.map((f) => (
+            <button key={f} type="button" aria-pressed={filter === f} onClick={() => setFilter(f)} className={cn("rounded-xl border px-5 py-2.5 font-semibold transition", filter === f ? "border-brand bg-brand text-white" : "border-line bg-white text-soft hover:border-brand hover:text-brand")}>
+              {f}
+            </button>
+          ))}
+        </div>
+        {visible.length === 0 && <p className="text-lg text-soft">No projects in this category yet.</p>}
+        <ul className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+          {visible.map((p) => (
+            <li key={p.title}>
+              <Reveal className="h-full">
+                <article className="card card-lift h-full overflow-hidden">
+                  {p.image ? (
+                    <img src={p.image} alt={p.title} loading="lazy" className="aspect-[16/10] w-full object-cover" />
+                  ) : (
+                    <div className="grid aspect-[16/10] place-items-center bg-royal text-white">
+                      <Icon name={p.icon} size={48} />
                     </div>
-
-                    <div>
-                      <div className="text-sm font-mono text-[#00AEEF] mb-2">{project.student}</div>
-                      <h3 className="text-2xl font-bold font-display mb-2 pr-8">{project.title}</h3>
-                      <p className="text-[#8A99AD] text-sm line-clamp-2 md:line-clamp-3">{project.desc}</p>
-                    </div>
+                  )}
+                  <div className="p-6">
+                    <Chip>{p.category}</Chip>
+                    <h3 className="mt-4 text-xl font-bold">{p.title}</h3>
+                    <p className="mt-1 text-sm font-semibold text-brand">{p.student}</p>
+                    <p className="mt-3 leading-relaxed text-soft">{p.desc}</p>
                   </div>
-
-                  {/* Hover Overlay Link Icon */}
-                  <div className="absolute top-8 right-8 w-10 h-10 rounded-full bg-white/10 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-20 backdrop-blur-md cursor-pointer hover:bg-[#00AEEF] hover:text-[#070B14]">
-                    <ArrowUpRight size={20} />
-                  </div>
-                </motion.div>
-              ))}
-            </AnimatePresence>
-          </motion.div>
-        </section>
-
-      </div>
-    </div>
+                </article>
+              </Reveal>
+            </li>
+          ))}
+        </ul>
+      </Section>
+      <CtaBand />
+    </>
   );
 }

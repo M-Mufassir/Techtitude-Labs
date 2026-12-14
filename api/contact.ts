@@ -25,6 +25,10 @@ export default async function handler(req: any, res: any) {
     return res.status(400).json({ error: 'Missing required fields' });
   }
 
+  // Messages that are not an application or a new project get a plain acknowledgement.
+  const general = formData.inquiry && !['Admissions Inquiry', 'New Project'].includes(formData.inquiry);
+  const division = formType === 'academy' ? 'Academy' : 'Studio';
+
   // Support both prefixed and non-prefixed env variables
   const emailUser = process.env.VITE_EMAIL_USER || process.env.EMAIL_USER;
   const emailPass = process.env.VITE_EMAIL_PASS || process.env.EMAIL_PASS;
@@ -55,7 +59,7 @@ export default async function handler(req: any, res: any) {
     const adminHtml = `
       <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; border: 1px solid #e0e0e0; border-radius: 8px; overflow: hidden;">
         <div style="background-color: #7B2CBF; padding: 20px; text-align: center;">
-          <h2 style="color: white; margin: 0;">${formType === 'academy' ? 'New Academy Enrollment' : 'New Studio Project Inquiry'}</h2>
+          <h2 style="color: white; margin: 0;">${general ? `New ${division} Message` : formType === 'academy' ? 'New Academy Enrollment' : 'New Studio Project Inquiry'}</h2>
         </div>
         <div style="padding: 20px; background-color: #f9f9f9;">
           <table style="width: 100%; border-collapse: collapse;">
@@ -88,7 +92,17 @@ export default async function handler(req: any, res: any) {
 
     const baseEmailStyles = `font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; color: #333; line-height: 1.6;`;
 
-    if (formType === 'academy') {
+    if (general) {
+      thankYouSubject = `Message Received - Techtitude Labs ${division}`;
+      thankYouHtml = `
+        <div style="${baseEmailStyles}">
+          <h2 style="color: #7B2CBF;">Message Received</h2>
+          <p>Thank you for contacting the <strong>Techtitude Labs ${division}</strong>. Our team will get back to you shortly.</p>
+          <p>Best regards,</p>
+          <p><strong>Techtitude Labs Team</strong><br/>techtitude.labs@gmail.com</p>
+        </div>
+      `;
+    } else if (formType === 'academy') {
       thankYouSubject = 'Application Received - Techtitude Labs Academy';
       thankYouHtml = `
         <div style="${baseEmailStyles}">

@@ -1,157 +1,124 @@
-import { motion } from "framer-motion";
-import TiltCard from "../components/TiltCard";
-import Marquee from "../components/Marquee";
-import ProjectShowcase from "../components/ProjectShowcase";
-import CircuitGrid from "../components/CircuitGrid";
-import { servicesCapabilityCards, servicesTechStack, servicesClientLogos, servicesRoadmap, servicesProjectScopes } from "../data/content";
-export default function Services() {
+/* Development services page. Layout and wording follow the Services mockup. */
+import Reveal from "../components/Reveal";
+import { StudioBanner, StudioFigures, StudioHero, StudioIcon, StudioTile, TwoTone, studioLilacBand, studioWhiteBand } from "../components/studio";
+import { servicesBuildCards, servicesPage, servicesSteps } from "../data/content";
+import { useBlock } from "../lib/api";
+import { cn } from "../lib/utils";
+import { usePhotos } from "../data/photos";
+import { useNumbers } from "../data/numbers";
+/* The supplied artwork, with the plain background made transparent. */
+
+const heading = "font-display text-3xl font-bold leading-[1.15] tracking-tight sm:text-[2.6rem]";
+
+/* The dark band: white cards, and a light heading. */
+const deepBand = "bg-deep py-14 md:py-20 [--color-tile:#fff] [--notch:#3e0b68]";
+
+function Hero() {
+  const photo = usePhotos("servicesImages");
+  const stats = useNumbers("studioNumbers", "servicesTop");
+  return <StudioHero {...servicesPage.hero} stats={stats} art={{ src: photo.hero, alt: "A developer with a headset at a desk, writing code on a laptop and a monitor", width: 701, height: 648 }} />;
+}
+
+function SectionTitle({ label, title, lead, light }: { label: string; title: string; lead?: string; light?: boolean }) {
   return (
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      transition={{ duration: 0.5 }}
-      className="relative w-full min-h-screen bg-[#070B14] overflow-clip"
-    >
-      {/* 1. Hero Section (The Studio Intro) */}
-      <section className="relative min-h-screen flex flex-col items-center justify-center px-4 md:px-6 overflow-hidden">
-        {/* Animated Background */}
-        <div className="absolute inset-0 pointer-events-none">
-          <CircuitGrid active={true} color="#7B2CBF" />
-          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-[#7B2CBF]/20 rounded-full blur-[150px] mix-blend-screen" />
-        </div>
-        
-        <div className="z-10 text-center max-w-5xl mx-auto mt-12">
-          <motion.h1 
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.8, ease: "easeOut" }}
-            className="text-4xl sm:text-5xl md:text-7xl font-bold font-display text-white mb-6 uppercase tracking-tight"
-          >
-            We Architect Digital <br/>
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#7B2CBF] to-[#b37be8]">Infrastructure.</span>
-          </motion.h1>
-          <motion.p 
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.3 }}
-            className="text-lg md:text-xl text-gray-400 font-body max-w-3xl mx-auto"
-          >
-            Engineering custom software platforms, automation flows, and premium digital products designed to scale infinitely.
-          </motion.p>
-        </div>
-      </section>
+    <Reveal className={cn("relative mb-10 grid gap-4 lg:grid-cols-2 lg:items-end lg:gap-16", light && "text-white [--color-soft:#d9c9ee]")}>
+      <div>
+        <p className={cn("mb-2 text-lg font-semibold", light ? "text-[#d9c9ee]" : "text-brand")}>{label}</p>
+        <h2 className={heading}>{title}</h2>
+      </div>
+      {lead && <p className="max-w-md leading-relaxed text-soft lg:justify-self-end">{lead}</p>}
+      <StudioIcon name={lead ? "swirl" : "asterisk"} className={cn("absolute hidden lg:block", lead ? "left-[40%] top-1 h-20 w-20 rotate-[25deg]" : "left-[52%] top-2 h-12 w-12")} />
+    </Reveal>
+  );
+}
 
-{/* 2. Core Engineering Capabilities */}
-<section className="relative px-4 md:px-6 py-24 max-w-7xl mx-auto">
-  <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-    {servicesCapabilityCards.map((card) => (
-      <TiltCard key={card.title} className="p-8 h-[320px] group border border-white/5 hover:border-[#7B2CBF]/40 flex flex-col justify-end overflow-hidden">
-        <div className="absolute top-0 right-0 w-64 h-64 bg-[#7B2CBF]/10 blur-[60px] rounded-full group-hover:bg-[#7B2CBF]/25 transition-colors duration-500" />
-        <h3 className="text-2xl font-bold font-display text-white mb-3 relative z-10">
-          {card.title}
-        </h3>
-        <p className="text-gray-400 font-body relative z-10 max-w-md">
-          {card.desc}
-        </p>
-      </TiltCard>
-    ))}
-  </div>
-</section>
+function Build() {
+  const cards = useBlock("servicesBuildCards", servicesBuildCards);
 
-      {/* 3. The Interactive Tech Stack Matrix */}
-      <section className="relative px-4 md:px-6 py-24 bg-white/[0.02] border-y border-white/5">
-        <div className="max-w-7xl mx-auto flex flex-col lg:flex-row gap-16 items-center">
-          <div className="lg:w-1/3">
-            <h2 className="text-3xl md:text-4xl font-bold font-display text-white mb-6">Tech Stack Matrix</h2>
-            <p className="text-gray-400 font-body mb-8">We don't limit ourselves to one tool. We pick the bleeding-edge stack that makes the most sense for the scale of your infrastructure.</p>
-          </div>
-          <div className="lg:w-2/3 grid grid-cols-1 md:grid-cols-3 gap-6 w-full">
-            {servicesTechStack.map((stack) => (
-              <div key={stack.category} className="glass rounded-2xl p-6 border-t-2" style={{ borderTopColor: stack.borderColor }}>
-                <h4 className="text-sm font-mono text-gray-500 uppercase tracking-wider mb-6">{stack.category}</h4>
-                <div className="flex flex-wrap gap-2">
-                  {stack.items.map(tech => (
-                    <span key={tech} className="px-3 py-1.5 bg-white/5 border border-white/10 rounded-md text-sm text-gray-300 font-mono">{tech}</span>
-                  ))}
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
+  return (
+    <section className={studioLilacBand}>
+      <div className="wrap">
+        <SectionTitle label="Our Services" title="What We Build & Deliver" lead="Vetted engineering teams working across the entire software development lifecycle." />
+        <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {cards.map((card, i) => (
+            <li key={card.title}>
+              <Reveal delay={(i % 3) * 0.07} className="h-full">
+                <StudioTile title={card.title} desc={card.desc} icon={<StudioIcon name={card.icon} className="h-16 w-16" />} to="/studio/contact" label={`Ask us about ${card.title}`} />
+              </Reveal>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}
 
-      {/* 4. Production Portfolio via Interactive Showcase */}
-      <ProjectShowcase />
+/* Each step has a large number badge; in one row, a dotted curved arrow leads from badge to badge. */
+function HowWeWork() {
+  const steps = useBlock("servicesSteps", servicesSteps);
 
-      {/* 5. The Execution Roadmap & Conversions */}
-      <section className="relative pt-12 pb-24 overflow-hidden border-t border-white/5">
-        {/* Client Logos Marquee */}
-        <div className="mb-24 opacity-60">
-          <Marquee speed={30}>
-            {servicesClientLogos.map((logo) => (
-              <span key={logo} className="text-2xl font-display font-bold text-gray-500 uppercase tracking-widest">{logo}</span>
-            ))}
-          </Marquee>
-        </div>
+  return (
+    <section className={deepBand}>
+      <div className="wrap">
+        <SectionTitle label="How We Work" title="Our Proven Development Process" light />
+        <ol className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          {steps.map((step, i) => (
+            <li key={step.title} className="relative">
+              {i < steps.length - 1 && i % 4 !== 3 && (
+                <span aria-hidden="true" className="absolute -right-10 left-[6.75rem] top-0 hidden h-8 text-[#e58cf7] lg:block">
+                  <svg viewBox="0 0 100 32" preserveAspectRatio="none" className="h-full w-full overflow-visible" fill="none">
+                    <path d="M0 28Q50 -4 100 28" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" strokeDasharray="0.1 9" vectorEffect="non-scaling-stroke" />
+                  </svg>
+                  <svg viewBox="0 0 16 16" className="absolute -right-1.5 top-5 h-4 w-4 rotate-[20deg]" fill="currentColor">
+                    <path d="M2 1.5 15 8 2 14.5 5 8Z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
+                  </svg>
+                </span>
+              )}
+              <Reveal delay={i * 0.07} className="relative h-full pt-10">
+                <p className="absolute left-6 top-0 flex h-20 w-20 flex-col items-center justify-center rounded-full border-4 border-white bg-linear-to-br from-[#c04be0] to-brand leading-none text-white">
+                  <span className="text-xs font-medium">Step</span>
+                  <span className="mt-1 font-display text-[1.7rem] font-bold">{String(i + 1).padStart(2, "0")}</span>
+                </p>
+                <article className="card h-full px-6 pb-6 pt-14">
+                  <h3 className="text-[1.45rem] font-semibold leading-tight"><TwoTone text={step.title} /></h3>
+                  <p className="mt-3 text-[15px] leading-relaxed text-soft">{step.desc}</p>
+                </article>
+              </Reveal>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  );
+}
 
-        <div className="max-w-7xl mx-auto px-4 md:px-6">
-          <div className="glass rounded-3xl p-6 md:p-16 relative overflow-hidden border border-[#7B2CBF]/30">
-            <div className="absolute -top-32 -right-32 w-96 h-96 bg-[#7B2CBF]/20 blur-[100px] rounded-full pointer-events-none" />
-            
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 md:gap-16 relative z-10">
-              <div>
-                <h2 className="text-3xl md:text-5xl font-bold font-display text-white mb-6">Project Ingestion Engine</h2>
-                <p className="text-gray-400 font-body text-lg mb-12">Submit your requirements and let's architect the next major leap for your infrastructure.</p>
-                
-                {/* Roadmap Track */}
-                <div className="hidden md:flex flex-col gap-6">
-                  <span className="text-xs font-mono text-gray-500 uppercase tracking-widest">Our Development Pipeline</span>
-                  <div className="flex items-center justify-between text-sm text-gray-300 font-mono border-l-2 border-[#7B2CBF]/30 pl-4 space-y-4 flex-col items-start">
-                    {servicesRoadmap.map((item, idx) => (
-                      <div key={item}>{idx + 1}. {item}</div>
-                    ))}
-                  </div>
-                </div>
-              </div>
+/* Tile positions on the blank artwork. */
+const places = [
+  "md:left-[8.7%] md:top-[22.1%] md:h-[35.8%] md:w-[26.9%]",
+  "md:left-[63.7%] md:top-[22.1%] md:h-[35.8%] md:w-[36.2%]",
+  "md:left-[0.1%] md:top-[64.3%] md:h-[35.7%] md:w-[26.2%]",
+  "md:left-[68.6%] md:top-[64.3%] md:h-[35.7%] md:w-[31.3%]",
+];
 
-              {/* Ingestion Form */}
-              <div className="bg-[#070B14]/80 p-6 md:p-8 rounded-2xl border border-white/10">
-                <form className="flex flex-col gap-6">
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                    <div className="flex flex-col gap-2">
-                      <label className="text-xs font-mono text-gray-400 uppercase tracking-wider">Name</label>
-                      <input type="text" className="bg-white/5 border border-white/10 rounded-lg p-3 text-white focus:outline-none focus:border-[#7B2CBF] transition-colors" />
-                    </div>
-                    <div className="flex flex-col gap-2">
-                      <label className="text-xs font-mono text-gray-400 uppercase tracking-wider">Email</label>
-                      <input type="email" className="bg-white/5 border border-white/10 rounded-lg p-3 text-white focus:outline-none focus:border-[#7B2CBF] transition-colors" />
-                    </div>
-                  </div>
-                  
-                  <div className="flex flex-col gap-2">
-                    <label className="text-xs font-mono text-gray-400 uppercase tracking-wider">Project Scope</label>
-                    <select className="bg-white/5 border border-white/10 rounded-lg p-3 text-white focus:outline-none focus:border-[#7B2CBF] transition-colors appearance-none">
-                      {servicesProjectScopes.map((scope) => (
-                        <option key={scope} className="bg-[#070B14]">{scope}</option>
-                      ))}
-                    </select>
-                  </div>
-
-                  <div className="flex flex-col gap-2">
-                    <label className="text-xs font-mono text-gray-400 uppercase tracking-wider">Project Details</label>
-                    <textarea rows={4} className="bg-white/5 border border-white/10 rounded-lg p-3 text-white focus:outline-none focus:border-[#7B2CBF] transition-colors resize-none" />
-                  </div>
-
-                  <button type="button" className="mt-4 py-4 w-full bg-[#7B2CBF] text-white font-bold rounded-lg hover:shadow-[0_0_30px_rgba(123,44,191,0.5)] hover:-translate-y-1 transition-all duration-300">
-                    Launch Project
-                  </button>
-                </form>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-    </motion.div>
+export default function Services() {
+  const photo = usePhotos("servicesImages");
+  const why = useNumbers("studioNumbers", "servicesWhy");
+  return (
+    <>
+      <Hero />
+      <Build />
+      <HowWeWork />
+      <StudioFigures
+        title="Why Partners Trust Our Engineering"
+        art={{ src: photo.mosaic, alt: "A designer with glasses showing a wireframe on a tablet", width: 1477, height: 498 }}
+        figures={why}
+        places={places}
+        split="lg:grid-cols-[0.34fr_0.66fr]"
+        className={studioWhiteBand}
+      />
+      <div className="bg-[#ece2f9]">
+        <StudioBanner {...servicesPage.banner} />
+      </div>
+    </>
   );
 }

@@ -1,129 +1,72 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
-import { ArrowRight } from "lucide-react";
+import { Minus, Plus } from "lucide-react";
 import Reveal from "../components/Reveal";
+import { StudioBanner, StudioIcon, TwoTone } from "../components/studio";
+import { Button, Chip, PageHero, Section } from "../components/ui";
 import { Icon } from "../lib/icons";
-import { processDomains, processSteps } from "../data/content";
+import { processDomains, processSteps as defaultSteps } from "../data/content";
+import { styled, useBlock } from "../lib/api";
+import { cn } from "../lib/utils";
 
 export default function Process() {
   const [openId, setOpenId] = useState<string | null>(null);
+  const steps = styled(useBlock("processSteps", defaultSteps), defaultSteps);
 
   return (
-    <div className="min-h-screen bg-[#070B14] text-white pt-32 pb-24 selection:bg-[#7B2CBF]/30">
-      <div className="max-w-7xl mx-auto px-6">
+    <>
+      <PageHero
+        eyebrow="Our Methodology"
+        title={<>The Blueprint to <span className="hl">Execution.</span></>}
+        lead="One disciplined process, applied across everything we build — software, web and mobile products, AI systems, or hardware. Here's how we take an idea from scope to shipped."
+        actions={<Button to="/studio/contact" arrow>Start Your Build</Button>}
+      />
 
-        {/* HERO SECTION */}
-        <section className="mb-24 text-center flex flex-col items-center">
-          <Reveal>
-            <span className="px-4 py-1.5 rounded-full border border-[#7B2CBF]/30 bg-[#7B2CBF]/10 text-[#7B2CBF] text-xs font-mono tracking-widest uppercase mb-6 inline-block">
-              Our Methodology
-            </span>
-            <h1 className="text-5xl md:text-7xl font-bold font-display tracking-tight mb-8 max-w-4xl leading-tight">
-              The Blueprint to <br/>
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-white via-[#7B2CBF] to-[#00AEEF]">
-                Execution.
-              </span>
-            </h1>
-            <p className="text-[#8A99AD] text-lg md:text-xl max-w-2xl mx-auto mb-12 leading-relaxed">
-              One disciplined process, applied across everything we build — software, web and mobile products, AI systems, or hardware. Here's how we take an idea from scope to shipped.
-            </p>
-            <Link to="/contact" className="px-8 py-4 bg-[#7B2CBF] hover:bg-[#6a24a6] text-white font-bold rounded-full transition-all duration-300 font-display flex items-center justify-center gap-2 mx-auto w-fit shadow-[0_0_20px_rgba(123,44,191,0.3)]">
-              Start Your Build <ArrowRight size={18} />
-            </Link>
-          </Reveal>
-        </section>
-
-        {/* THE PIPELINE */}
-        <section className="relative">
-          {/* Vertical Track Line */}
-          <div className="absolute left-[39px] md:left-[50px] top-0 bottom-0 w-[2px] bg-gradient-to-b from-[#7B2CBF]/50 via-[#00AEEF]/20 to-transparent z-0" />
-
-          <div className="flex flex-col gap-16 md:gap-20">
-            {processSteps.map((step) => {
-              const isOpen = openId === step.id;
-              return (
-                <div key={step.id} className="relative z-10 flex flex-col md:flex-row gap-8 md:gap-16 items-start group">
-
-                  {/* Node / Icon */}
-                  <Reveal delay={0.1}>
-                    <div className="flex items-center justify-center w-20 h-20 rounded-full bg-[#070B14] border-2 border-[#7B2CBF]/30 shadow-[0_0_20px_rgba(123,44,191,0.2)] group-hover:shadow-[0_0_40px_rgba(0,174,239,0.35)] group-hover:scale-110 group-hover:border-[#00AEEF]/60 transition-all duration-500 shrink-0 text-[#7B2CBF] group-hover:text-[#00AEEF]">
-                      <Icon name={step.icon} size={24} />
-                    </div>
-                  </Reveal>
-
-                  {/* Content */}
-                  <div className="flex-1 pt-2 w-full">
-                    <Reveal delay={0.2}>
-                      <button
-                        onClick={() => setOpenId(isOpen ? null : step.id)}
-                        className="w-full text-left glass p-8 md:p-12 rounded-3xl border border-white/5 hover:border-[#7B2CBF]/30 transition-colors duration-500 hover:bg-white/[0.02]"
-                      >
-                        <div className="flex items-start justify-between gap-4 mb-4">
-                          <div className="flex items-center gap-4">
-                            <span className="text-5xl font-bold font-display text-white/5">{step.id}</span>
-                            <h2 className="text-3xl font-bold font-display">{step.title}</h2>
-                          </div>
-                          <span
-                            className={`mt-2 shrink-0 text-[#8A99AD] transition-transform duration-300 ${isOpen ? "rotate-45" : ""}`}
-                          >
-                            <ArrowRight size={20} className="rotate-[-45deg]" />
-                          </span>
-                        </div>
-
-                        <p className="text-[#8A99AD] text-lg leading-relaxed mb-6 max-w-3xl">
-                          {step.desc}
-                        </p>
-
-                        {/* Domain chips */}
-                        <div className="flex flex-wrap gap-2 mb-6">
+      <Section tone="tint">
+        <ol className="mx-auto flex max-w-4xl flex-col gap-5">
+          {steps.map((step) => {
+            const isOpen = openId === step.id;
+            return (
+              <li key={step.id}>
+                <Reveal>
+                  <article className={cn("card overflow-hidden", isOpen && "border-brand/40")}>
+                    <button type="button" aria-expanded={isOpen} onClick={() => setOpenId(isOpen ? null : step.id)} className="flex w-full gap-5 p-6 text-left md:p-8">
+                      <span className="hidden h-16 w-16 shrink-0 place-items-center rounded-2xl bg-white sm:grid">
+                        <StudioIcon name={step.icon} className="h-11 w-11" />
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="text-sm font-semibold uppercase tracking-widest text-brand">Step {step.id}</span>
+                        <span className="mt-1 block text-2xl font-semibold"><TwoTone text={step.title} /></span>
+                        <span className="mt-3 block leading-relaxed text-soft">{step.desc}</span>
+                        <span className="mt-4 flex flex-wrap gap-2">
                           {step.domains.map((d) => (
-                            <span
-                              key={d}
-                              className="flex items-center gap-1.5 text-xs font-mono text-[#8A99AD] border border-white/10 rounded-full px-3 py-1.5 group-hover:border-white/20 transition-colors"
-                            >
-                              <Icon name={processDomains[d].icon} size={14} />
-                              {processDomains[d].label}
-                            </span>
+                            <Chip key={d}><Icon name={processDomains[d].icon} size={14} className="mr-1.5" />{processDomains[d].label}</Chip>
                           ))}
-                        </div>
-
-                        {/* Expandable detail + deliverables */}
-                        <div
-                          className={`overflow-hidden transition-all duration-500 ease-in-out ${
-                            isOpen ? "max-h-96 opacity-100 mt-2" : "max-h-0 opacity-0"
-                          }`}
-                        >
-                          <p className="text-[#8A99AD]/90 text-base leading-relaxed mb-6 border-l-2 border-[#7B2CBF]/40 pl-4">
-                            {step.detail}
-                          </p>
-                          <h4 className="text-sm font-mono text-[#7B2CBF] uppercase tracking-widest mb-4">
-                            Deliverables
-                          </h4>
-                          <ul className="flex flex-col gap-3">
-                            {step.deliverables.map((del) => (
-                              <li key={del} className="flex items-center gap-3 text-white/80">
-                                <div className="w-1.5 h-1.5 rounded-full bg-[#7B2CBF]" />
-                                {del}
-                              </li>
-                            ))}
+                        </span>
+                      </span>
+                      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white text-brand">
+                        {isOpen ? <Minus size={18} /> : <Plus size={18} />}
+                      </span>
+                    </button>
+                    <div inert={!isOpen} className={cn("grid transition-[grid-template-rows] duration-300", isOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]")}>
+                      <div className="overflow-hidden">
+                        <div className="border-t border-line bg-paper p-6 md:px-8">
+                          <p className="leading-relaxed text-soft">{step.detail}</p>
+                          <h4 className="mb-3 mt-5 text-sm font-semibold uppercase tracking-widest text-brand">Deliverables</h4>
+                          <ul className="grid gap-2 sm:grid-cols-3">
+                            {step.deliverables.map((d) => <li key={d} className="rounded-xl border border-line bg-white p-3 text-sm font-medium">{d}</li>)}
                           </ul>
                         </div>
+                      </div>
+                    </div>
+                  </article>
+                </Reveal>
+              </li>
+            );
+          })}
+        </ol>
+      </Section>
 
-                        {!isOpen && (
-                          <span className="text-xs font-mono text-[#00AEEF]/70 uppercase tracking-widest">
-                            Tap to see deliverables →
-                          </span>
-                        )}
-                      </button>
-                    </Reveal>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </section>
-
-      </div>
-    </div>
+      <StudioBanner />
+    </>
   );
 }

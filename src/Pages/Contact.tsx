@@ -1,14 +1,18 @@
 import { type FormEvent, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { ArrowUpRight, GraduationCap, Briefcase, ChevronRight } from "lucide-react";
-import TraceBackground from "../components/TraceBackground";
 import Reveal from "../components/Reveal";
 import { motion, AnimatePresence } from "framer-motion";
 import WhatsAppButton from "../components/WhatsAppButton";
 import { Icon } from "../lib/icons";
-import { contactChannels, contactAcademyGrades, contactBatchDays, contactStudioTimelines, contactStudioStacks, socialLinks } from "../data/content";
+import { PageHero } from "../components/ui";
+import { contactAcademyGrades, contactBatchDays, contactStudioTimelines, contactStudioStacks } from "../data/content";
+import { useSiteConfig } from "../lib/api";
 
 export default function Contact() {
-  const [activeTab, setActiveTab] = useState<'academy' | 'studio'>('academy');
+  const { contactChannels, socialLinks } = useSiteConfig();
+  const [params] = useSearchParams();
+  const [activeTab, setActiveTab] = useState<'academy' | 'studio'>(params.get('track') === 'studio' ? 'studio' : 'academy');
   const [budget, setBudget] = useState<number>(50000);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitStatus, setSubmitStatus] = useState<{ type: 'success' | 'error' | null, message: string }>({ type: null, message: '' });
@@ -48,7 +52,7 @@ export default function Contact() {
         const errorData = await response.json();
         setSubmitStatus({ type: 'error', message: errorData.error || 'Failed to send application. Please try again.' });
       }
-    } catch (error) {
+    } catch {
       setSubmitStatus({ type: 'error', message: 'An unexpected error occurred. Please try again.' });
     } finally {
       setIsSubmitting(false);
@@ -93,7 +97,7 @@ export default function Contact() {
         const errorData = await response.json();
         setSubmitStatus({ type: 'error', message: errorData.error || 'Failed to send inquiry. Please try again.' });
       }
-    } catch (error) {
+    } catch {
       setSubmitStatus({ type: 'error', message: 'An unexpected error occurred. Please try again.' });
     } finally {
       setIsSubmitting(false);
@@ -108,61 +112,54 @@ export default function Contact() {
 
   return (
     <div className="relative">
-      <section className="relative pt-32 pb-24 px-6 overflow-hidden min-h-screen flex flex-col justify-center">
-        <TraceBackground />
-
-        <div className="max-w-6xl mx-auto w-full grid xl:grid-cols-12 gap-16 items-start">
-
+      <PageHero
+        eyebrow="Contact"
+        title={<>Let's build something <span className="hl">epic.</span></>}
+        lead="Select your path below. Whether you're looking to master engineering or hire a team to build your next product, we're ready."
+      />
+      <section className="py-14 md:py-20">
+        <div className="wrap grid items-start gap-10 xl:grid-cols-12">
           {/* LEFT COLUMN: INFO & TABS */}
-          <Reveal className="xl:col-span-5 flex flex-col gap-8 xl:sticky xl:top-32">
-            <div>
-              <h1 className="font-display font-bold text-4xl sm:text-6xl text-white leading-tight">
-                Let's build something <span className={activeTab === 'academy' ? "text-[#00AEEF]" : "text-[#7B2CBF]"}>epic.</span>
-              </h1>
-              <p className="font-mono text-gray-400 text-sm mt-6 leading-relaxed max-w-md">
-                // Select your path below. Whether you're looking to master engineering or hire a team to build your next product, we're ready.
-              </p>
-            </div>
-
+          <Reveal className="flex flex-col gap-8 xl:col-span-5">
             {/* TAB SELECTOR */}
-            <div className="flex bg-[#161618]/80 backdrop-blur-md rounded-2xl p-2 border border-white/10 relative">
+            <div className="flex card p-2 relative">
               <div
-                className="absolute top-2 bottom-2 left-2 w-[calc(50%-0.5rem)] rounded-xl bg-white/10 transition-transform duration-500 ease-in-out"
+                className="absolute top-2 bottom-2 left-2 w-[calc(50%-0.5rem)] rounded-xl bg-ice transition-transform duration-500 ease-in-out"
                 style={{ transform: activeTab === 'academy' ? 'translateX(0)' : 'translateX(100%)' }}
               />
 
               <button
                 onClick={() => handleTabSwitch('academy')}
-                className={`relative z-10 w-1/2 flex items-center justify-center gap-3 py-4 rounded-xl font-bold font-display transition-colors ${activeTab === 'academy' ? 'text-white' : 'text-gray-500 hover:text-gray-300'}`}
+                className={`relative z-10 w-1/2 flex items-center justify-center gap-3 py-4 rounded-xl font-bold font-display transition-colors ${activeTab === 'academy' ? 'text-night' : 'text-soft hover:text-night'}`}
               >
-                <GraduationCap size={20} className={activeTab === 'academy' ? 'text-[#00AEEF]' : ''} />
+                <GraduationCap size={20} className={activeTab === 'academy' ? 'text-brand' : ''} />
                 Academy
               </button>
 
               <button
                 onClick={() => handleTabSwitch('studio')}
-                className={`relative z-10 w-1/2 flex items-center justify-center gap-3 py-4 rounded-xl font-bold font-display transition-colors ${activeTab === 'studio' ? 'text-white' : 'text-gray-500 hover:text-gray-300'}`}
+                className={`relative z-10 w-1/2 flex items-center justify-center gap-3 py-4 rounded-xl font-bold font-display transition-colors ${activeTab === 'studio' ? 'text-night' : 'text-soft hover:text-night'}`}
               >
-                <Briefcase size={20} className={activeTab === 'studio' ? 'text-[#7B2CBF]' : ''} />
+                <Briefcase size={20} className={activeTab === 'studio' ? 'text-royal' : ''} />
                 Studio
               </button>
             </div>
 
             <div className="space-y-4 mt-8 xl:mt-4">
-              <p className="text-xs font-mono tracking-widest text-gray-500 uppercase mb-4">Direct Channels</p>
+              <p className="text-sm font-semibold tracking-widest text-brand uppercase mb-4">Direct Channels</p>
               {contactChannels.map((contact) => (
                 <a
-                  key={contact.value}
+                  key={contact.title}
                   href={contact.link}
                   target={contact.title === "WhatsApp" ? "_blank" : undefined}
-                  className="group flex gap-4 items-center p-4 rounded-2xl bg-[#161618]/50 border border-white/5 hover:border-white/20 transition-all"
+                  className="group card card-lift flex gap-4 items-center p-4"
                 >
-                  <div className="h-10 w-10 rounded-full bg-[#070B14] border border-white/5 flex items-center justify-center text-gray-400 group-hover:text-white transition-colors shadow-lg">
+                  <div className="h-11 w-11 shrink-0 rounded-xl bg-ice flex items-center justify-center text-brand group-hover:bg-brand group-hover:text-white transition-colors">
                     <Icon name={contact.icon} size={18} />
                   </div>
                   <div>
-                    <p className="font-mono text-xs text-gray-400">{contact.title}</p>
-                    <p className="text-white font-medium text-sm mt-1">{contact.value}</p>
+                    <p className="text-sm text-soft">{contact.title}</p>
+                    <p className="font-semibold mt-0.5 break-all">{contact.value}</p>
                   </div>
                 </a>
               ))}
@@ -170,7 +167,7 @@ export default function Contact() {
 
             {/* FOLLOW US SOCIAL MEDIA ICONS */}
             <div className="space-y-4 mt-8">
-              <p className="text-xs font-mono tracking-widest text-gray-500 uppercase mb-4">Follow Us</p>
+              <p className="text-sm font-semibold tracking-widest text-brand uppercase mb-4">Follow Us</p>
               <div className="grid grid-cols-3 gap-3">
                 {socialLinks.map((social) => (
                   <a
@@ -179,12 +176,12 @@ export default function Contact() {
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label={social.title}
-                    className="group relative flex flex-col items-center justify-center gap-2.5 p-4 rounded-2xl bg-[#161618]/60 border border-white/5 hover:border-white/20 transition-all duration-300 overflow-hidden"
+                    className="group card card-lift flex flex-col items-center justify-center gap-2.5 p-4"
                   >
-                    <div className={`h-11 w-11 rounded-xl bg-[#070B14] border border-white/10 flex items-center justify-center text-gray-400 transition-all duration-300 shadow-lg group-hover:scale-110 ${social.colorClass}`}>
+                    <div className="h-11 w-11 rounded-xl bg-ice flex items-center justify-center text-brand transition-colors group-hover:bg-brand group-hover:text-white">
                       <Icon name={social.icon} size={20} />
                     </div>
-                    <span className={`font-mono text-xs text-gray-300 transition-colors font-medium ${social.textHoverClass}`}>
+                    <span className="text-sm font-medium text-soft">
                       {social.title}
                     </span>
                   </a>
@@ -195,7 +192,7 @@ export default function Contact() {
 
           {/* RIGHT COLUMN: DYNAMIC FORM ENGINE */}
           <Reveal delay={0.15} className="xl:col-span-7">
-            <div className="bg-[#161618]/80 backdrop-blur-xl border border-white/5 rounded-[40px] overflow-hidden shadow-2xl relative min-h-[600px]">
+            <div className="card overflow-hidden rounded-3xl">
 
               <AnimatePresence mode="wait">
                 {activeTab === 'academy' && (
@@ -206,32 +203,32 @@ export default function Contact() {
                     exit={{ opacity: 0, x: -20 }}
                     transition={{ duration: 0.3 }}
                     onSubmit={handleAcademySubmit}
-                    className="p-8 md:p-12 flex flex-col gap-6"
+                    className="p-6 md:p-10 flex flex-col gap-6"
                   >
                     <div className="mb-4">
-                      <h2 className="text-2xl font-bold font-display text-white">Enroll in Academy</h2>
-                      <p className="text-gray-400 font-body text-sm mt-2">Secure your seat in our upcoming batches.</p>
+                      <h2 className="text-2xl font-bold">Enroll in Academy</h2>
+                      <p className="text-soft mt-2">Secure your seat in our upcoming batches.</p>
                     </div>
 
                     <div className="grid md:grid-cols-2 gap-6">
                       <div>
-                        <label className="font-mono text-xs text-gray-400 ml-2">Full Name</label>
-                        <input name="name" required placeholder="John Doe" className="mt-2 w-full rounded-2xl bg-[#0A0A0C] border border-white/5 px-5 py-4 text-sm text-white placeholder-gray-600 outline-none focus:border-[#00AEEF] focus:ring-1 focus:ring-[#00AEEF] transition-all" />
+                        <label htmlFor="f-name" className="label">Full Name</label>
+                        <input id="f-name" name="name" required placeholder="John Doe" className="field" />
                       </div>
                       <div>
-                        <label className="font-mono text-xs text-gray-400 ml-2">Email Address</label>
-                        <input name="email" type="email" required placeholder="john@example.com" className="mt-2 w-full rounded-2xl bg-[#0A0A0C] border border-white/5 px-5 py-4 text-sm text-white placeholder-gray-600 outline-none focus:border-[#00AEEF] focus:ring-1 focus:ring-[#00AEEF] transition-all" />
+                        <label htmlFor="f-email" className="label">Email Address</label>
+                        <input id="f-email" name="email" type="email" required placeholder="john@example.com" className="field" />
                       </div>
                     </div>
 
                     <div className="grid md:grid-cols-2 gap-6">
                       <div>
-                        <label className="font-mono text-xs text-gray-400 ml-2">Phone Number</label>
-                        <input name="phone" type="tel" required placeholder="+94 7X XXX XXXX" className="mt-2 w-full rounded-2xl bg-[#0A0A0C] border border-white/5 px-5 py-4 text-sm text-white placeholder-gray-600 outline-none focus:border-[#00AEEF] focus:ring-1 focus:ring-[#00AEEF] transition-all" />
+                        <label htmlFor="f-phone" className="label">Phone Number</label>
+                        <input id="f-phone" name="phone" type="tel" required placeholder="+94 7X XXX XXXX" className="field" />
                       </div>
                       <div>
-                        <label className="font-mono text-xs text-gray-400 ml-2">City / Location</label>
-                        <input name="location" required placeholder="Colombo, Sri Lanka" className="mt-2 w-full rounded-2xl bg-[#0A0A0C] border border-white/5 px-5 py-4 text-sm text-white placeholder-gray-600 outline-none focus:border-[#00AEEF] focus:ring-1 focus:ring-[#00AEEF] transition-all" />
+                        <label htmlFor="f-location" className="label">City / Location</label>
+                        <input id="f-location" name="location" required placeholder="Colombo, Sri Lanka" className="field" />
                       </div>
                     </div>
 
@@ -239,7 +236,7 @@ export default function Contact() {
 
                       {/* LEFT SIDE: GRADE SELECTION DROPDOWN */}
                       <div className="w-full flex flex-col items-start group">
-                        <label htmlFor="gradeSelection" className="font-mono text-[10px] text-white/40 tracking-wider uppercase mb-2">
+                        <label htmlFor="gradeSelection" className="label">
                           Select Academic Class
                         </label>
                         <div className="relative w-full">
@@ -248,15 +245,15 @@ export default function Contact() {
                             name="gradeSelection"
                             required
                             defaultValue=""
-                            className="w-full h-12 px-4 bg-[#0b101e]/60 border border-[#00AEEF] text-white text-xs rounded-xl appearance-none cursor-pointer focus:outline-none focus:ring-1 focus:ring-[#00AEEF]/50 transition-all duration-300 font-medium"
+                            className="field appearance-none cursor-pointer"
                           >
-                            <option value="" disabled className="bg-[#070B14] text-white/50">Choose a class...</option>
+                            <option value="" disabled>Choose a class...</option>
                             {contactAcademyGrades.map((grade) => (
-                              <option key={grade.value} value={grade.value} className="bg-[#070B14] text-white">{grade.label}</option>
+                              <option key={grade.value} value={grade.value}>{grade.label}</option>
                             ))}
                           </select>
                           {/* Premium Custom Micro-Chevron Indicator */}
-                          <div className="absolute inset-y-0 right-4 flex items-center pointer-events-none text-white/40 group-hover:text-[#00AEEF] transition-colors duration-300">
+                          <div className="absolute inset-y-0 right-4 flex items-center pointer-events-none text-soft group-hover:text-brand transition-colors duration-300">
                             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7"></path>
                             </svg>
@@ -266,7 +263,7 @@ export default function Contact() {
 
                       {/* RIGHT SIDE: PREFERRED DAY DROPDOWN */}
                       <div className="w-full flex flex-col items-start group">
-                        <label htmlFor="preferredDay" className="font-mono text-[10px] text-white/40 tracking-wider uppercase mb-2">
+                        <label htmlFor="preferredDay" className="label">
                           Preferred Batch Day
                         </label>
                         <div className="relative w-full">
@@ -275,15 +272,15 @@ export default function Contact() {
                             name="preferredDay"
                             required
                             defaultValue=""
-                            className="w-full h-12 px-4 bg-[#0b101e]/40 border border-white/10 text-white text-xs rounded-xl appearance-none cursor-pointer focus:outline-none focus:border-[#00AEEF]/60 focus:ring-1 focus:ring-[#00AEEF]/30 transition-all duration-300 font-medium group-hover:border-white/20"
+                            className="field appearance-none cursor-pointer"
                           >
-                            <option value="" disabled className="bg-[#070B14] text-white/50">Select preferred day...</option>
+                            <option value="" disabled>Select preferred day...</option>
                             {contactBatchDays.map((day) => (
-                              <option key={day.value} value={day.value} className="bg-[#070B14] text-white">{day.label}</option>
+                              <option key={day.value} value={day.value}>{day.label}</option>
                             ))}
                           </select>
                           {/* Premium Custom Micro-Chevron Indicator */}
-                          <div className="absolute inset-y-0 right-4 flex items-center pointer-events-none text-white/40 group-hover:text-white/70 transition-colors duration-300">
+                          <div className="absolute inset-y-0 right-4 flex items-center pointer-events-none text-soft group-hover:text-brand transition-colors duration-300">
                             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7"></path>
                             </svg>
@@ -294,17 +291,17 @@ export default function Contact() {
                     </div>
 
                     <div>
-                      <label className="font-mono text-xs text-gray-400 ml-2">Current Academic Background</label>
-                      <textarea name="background" rows={3} required placeholder="Tell us about your current school/university and any prior programming experience..." className="mt-2 w-full rounded-2xl bg-[#0A0A0C] border border-white/5 px-5 py-4 text-sm text-white placeholder-gray-600 outline-none focus:border-[#00AEEF] focus:ring-1 focus:ring-[#00AEEF] resize-none transition-all" />
+                      <label htmlFor="f-background" className="label">Current Academic Background</label>
+                      <textarea id="f-background" name="background" rows={3} required placeholder="Tell us about your current school/university and any prior programming experience..." className="field resize-none" />
                     </div>
 
                     {submitStatus.type && (
-                      <div className={`p-4 rounded-xl text-sm font-medium ${submitStatus.type === 'success' ? 'bg-[#25D366]/10 text-[#25D366] border border-[#25D366]/20' : 'bg-red-500/10 text-red-500 border border-red-500/20'}`}>
+                      <div className={`p-4 rounded-xl text-sm font-medium ${submitStatus.type === 'success' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-red-50 text-red-700 border border-red-200'}`}>
                         {submitStatus.message}
                       </div>
                     )}
 
-                    <button type="submit" disabled={isSubmitting} className="mt-6 w-full flex items-center justify-center gap-2 rounded-full bg-[#00AEEF] hover:bg-[#009ee0] px-8 py-4 text-[#070B14] text-sm font-bold font-display shadow-[0_0_20px_rgba(0,174,239,0.4)] transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed">
+                    <button type="submit" disabled={isSubmitting} className="mt-2 w-full flex items-center justify-center gap-2 rounded-xl bg-brand hover:bg-azure px-8 py-4 text-white font-semibold transition disabled:opacity-50 disabled:cursor-not-allowed">
                       {isSubmitting ? 'Submitting...' : 'Submit Application'} <ArrowUpRight size={18} />
                     </button>
                   </motion.form>
@@ -318,32 +315,32 @@ export default function Contact() {
                     exit={{ opacity: 0, x: -20 }}
                     transition={{ duration: 0.3 }}
                     onSubmit={handleStudioSubmit}
-                    className="p-8 md:p-12 flex flex-col gap-6"
+                    className="p-6 md:p-10 flex flex-col gap-6"
                   >
                     <div className="mb-4">
-                      <h2 className="text-2xl font-bold font-display text-white">Start a Project</h2>
-                      <p className="text-gray-400 font-body text-sm mt-2">Brief us on your requirements and let's architect a solution.</p>
+                      <h2 className="text-2xl font-bold">Start a Project</h2>
+                      <p className="text-soft mt-2">Brief us on your requirements and let's architect a solution.</p>
                     </div>
 
                     <div className="grid md:grid-cols-2 gap-6">
                       <div>
-                        <label className="font-mono text-xs text-gray-400 ml-2">Name</label>
-                        <input name="name" required placeholder="Jane Doe" className="mt-2 w-full rounded-2xl bg-[#0A0A0C] border border-white/5 px-5 py-4 text-sm text-white placeholder-gray-600 outline-none focus:border-[#7B2CBF] focus:ring-1 focus:ring-[#7B2CBF] transition-all" />
+                        <label htmlFor="f-name" className="label">Name</label>
+                        <input id="f-name" name="name" required placeholder="Jane Doe" className="field" />
                       </div>
                       <div>
-                        <label className="font-mono text-xs text-gray-400 ml-2">Company / Organization</label>
-                        <input name="company" placeholder="Acme Corp" className="mt-2 w-full rounded-2xl bg-[#0A0A0C] border border-white/5 px-5 py-4 text-sm text-white placeholder-gray-600 outline-none focus:border-[#7B2CBF] focus:ring-1 focus:ring-[#7B2CBF] transition-all" />
+                        <label htmlFor="f-company" className="label">Company / Organization</label>
+                        <input id="f-company" name="company" placeholder="Acme Corp" className="field" />
                       </div>
                     </div>
 
                     <div className="grid md:grid-cols-2 gap-6">
                       <div>
-                        <label className="font-mono text-xs text-gray-400 ml-2">Email Address</label>
-                        <input name="email" type="email" required placeholder="jane@example.com" className="mt-2 w-full rounded-2xl bg-[#0A0A0C] border border-white/5 px-5 py-4 text-sm text-white placeholder-gray-600 outline-none focus:border-[#7B2CBF] focus:ring-1 focus:ring-[#7B2CBF] transition-all" />
+                        <label htmlFor="f-email" className="label">Email Address</label>
+                        <input id="f-email" name="email" type="email" required placeholder="jane@example.com" className="field" />
                       </div>
                       <div>
-                        <label className="font-mono text-xs text-gray-400 ml-2">Phone Number</label>
-                        <input name="phone" type="tel" required placeholder="+94 7X XXX XXXX" className="mt-2 w-full rounded-2xl bg-[#0A0A0C] border border-white/5 px-5 py-4 text-sm text-white placeholder-gray-600 outline-none focus:border-[#7B2CBF] focus:ring-1 focus:ring-[#7B2CBF] transition-all" />
+                        <label htmlFor="f-phone" className="label">Phone Number</label>
+                        <input id="f-phone" name="phone" type="tel" required placeholder="+94 7X XXX XXXX" className="field" />
                       </div>
                     </div>
 
@@ -351,21 +348,22 @@ export default function Contact() {
                       {/* Interactive Budget Slider */}
                       <div className="flex flex-col justify-end pb-1">
                         <div className="flex justify-between items-center mb-2 gap-2">
-                          <label className="font-mono text-xs text-gray-400 ml-2 whitespace-nowrap shrink-0">Estimated Budget</label>
-                          <span className="font-mono text-[#7B2CBF] font-bold whitespace-nowrap text-right">LKR {budget.toLocaleString()}{budget >= 150000 ? '+' : ''}</span>
+                          <label htmlFor="f-budget" className="label whitespace-nowrap shrink-0">Estimated Budget</label>
+                          <span className="text-brand font-bold whitespace-nowrap text-right">LKR {budget.toLocaleString()}{budget >= 150000 ? '+' : ''}</span>
                         </div>
                         <div className="py-2">
                           <input
+                            id="f-budget"
                             type="range"
                             min="10000"
                             max="150000"
                             step="10000"
                             value={budget}
                             onChange={(e) => setBudget(Number(e.target.value))}
-                            className="w-full accent-[#7B2CBF] bg-[#0A0A0C] h-2 rounded-full outline-none"
+                            className="w-full accent-brand h-2"
                           />
                         </div>
-                        <div className="flex justify-between text-gray-600 font-mono text-[10px] mt-1 px-2">
+                        <div className="flex justify-between text-soft text-xs mt-1">
                           <span>LKR 10k</span>
                           <span>LKR 150k+</span>
                         </div>
@@ -373,45 +371,45 @@ export default function Contact() {
 
                       {/* Target Timeline */}
                       <div>
-                        <label className="font-mono text-xs text-gray-400 ml-2">Target Timeline</label>
+                        <label htmlFor="f-timeline" className="label">Target Timeline</label>
                         <div className="mt-2 relative">
-                          <select name="timeline" required className="w-full rounded-2xl bg-[#0A0A0C] border border-white/5 px-5 py-4 text-sm text-white appearance-none outline-none focus:border-[#7B2CBF] focus:ring-1 focus:ring-[#7B2CBF] transition-all">
+                          <select id="f-timeline" name="timeline" required className="field appearance-none">
                             {contactStudioTimelines.map((timeline) => (
                               <option key={timeline.value} value={timeline.value}>{timeline.label}</option>
                             ))}
                           </select>
-                          <ChevronRight className="absolute right-5 top-1/2 -translate-y-1/2 text-gray-500 pointer-events-none rotate-90" size={16} />
+                          <ChevronRight className="absolute right-5 top-1/2 -translate-y-1/2 text-soft pointer-events-none rotate-90" size={16} />
                         </div>
                       </div>
                     </div>
 
                     {/* Tech Stack Requirements */}
-                    <div>
-                      <label className="font-mono text-xs text-gray-400 ml-2 block mb-3">Required Capabilities (Optional)</label>
+                    <fieldset>
+                      <legend className="label block mb-3">Required Capabilities (Optional)</legend>
                       <div className="flex flex-wrap gap-2">
                         {contactStudioStacks.map(tech => (
                           <label key={tech} className="cursor-pointer relative">
                             <input type="checkbox" name="stack" value={tech} className="peer sr-only" />
-                            <div className="px-4 py-2 rounded-xl border border-white/10 bg-[#0A0A0C] text-sm text-gray-400 peer-checked:bg-[#7B2CBF]/10 peer-checked:border-[#7B2CBF] peer-checked:text-white transition-all">
+                            <div className="px-4 py-2 rounded-xl border border-line bg-paper text-sm font-medium text-soft peer-checked:bg-brand peer-checked:border-brand peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-azure transition-all">
                               {tech}
                             </div>
                           </label>
                         ))}
                       </div>
-                    </div>
+                    </fieldset>
 
                     <div>
-                      <label className="font-mono text-xs text-gray-400 ml-2">Project Details</label>
-                      <textarea name="details" rows={2} required placeholder="Describe the core problem you are trying to solve..." className="mt-2 w-full rounded-2xl bg-[#0A0A0C] border border-white/5 px-5 py-4 text-sm text-white placeholder-gray-600 outline-none focus:border-[#7B2CBF] focus:ring-1 focus:ring-[#7B2CBF] resize-none transition-all" />
+                      <label htmlFor="f-details" className="label">Project Details</label>
+                      <textarea id="f-details" name="details" rows={2} required placeholder="Describe the core problem you are trying to solve..." className="field resize-none" />
                     </div>
 
                     {submitStatus.type && (
-                      <div className={`p-4 rounded-xl text-sm font-medium ${submitStatus.type === 'success' ? 'bg-[#25D366]/10 text-[#25D366] border border-[#25D366]/20' : 'bg-red-500/10 text-red-500 border border-red-500/20'}`}>
+                      <div className={`p-4 rounded-xl text-sm font-medium ${submitStatus.type === 'success' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-red-50 text-red-700 border border-red-200'}`}>
                         {submitStatus.message}
                       </div>
                     )}
 
-                    <button type="submit" disabled={isSubmitting} className="mt-2 w-full flex items-center justify-center gap-2 rounded-full bg-[#7B2CBF] hover:bg-[#6a24a6] px-8 py-4 text-white text-sm font-bold font-display shadow-[0_0_20px_rgba(123,44,191,0.4)] transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed">
+                    <button type="submit" disabled={isSubmitting} className="mt-2 w-full flex items-center justify-center gap-2 rounded-xl bg-brand hover:bg-azure px-8 py-4 text-white font-semibold transition disabled:opacity-50 disabled:cursor-not-allowed">
                       {isSubmitting ? 'Submitting...' : 'Request Consultation'} <ArrowUpRight size={18} />
                     </button>
                   </motion.form>

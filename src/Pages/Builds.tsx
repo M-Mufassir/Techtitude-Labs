@@ -1,399 +1,280 @@
-import { useState, useRef, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { X, ArrowRight, ChevronLeft, ChevronRight, ExternalLink } from "lucide-react";
+/* Layout follows src/Reference/Gallery.jpeg. */
+import { useEffect, useState } from "react";
+import type { ReactNode } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import { Award, Calendar, ChevronLeft, ChevronRight, GraduationCap, MapPin, Monitor, User, X } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
+import Reveal from "../components/Reveal";
+import { Button } from "../components/ui";
+import { ArrowNotch, Banner, Icon, useAcademyTheme, heroHeight, whiteBand, blueBand, navyBand } from "../components/academy";
 import { workshopSessionImages, workshopPosters } from "../assets/images";
+import sparkles from "../assets/academy/icons/sparkles.webp";
+import asterisk from "../assets/academy/icons/asterisk.webp";
+import arrowLoop from "../assets/academy/icons/arrow-loop.webp";
+import { studentBuilds, workshopGallerySessions } from "../data/content";
+import { orBuiltin, useBlock } from "../lib/api";
+import { cn } from "../lib/utils";
+import { usePhotos } from "../data/photos";
 
-// ─── Workshop data ────────────────────────────────────────────────────────────
-const workshops = [
-  {
-    id: "ws-001",
-    tag: "Grade 10 & 11 — O/L ICT",
-    title: "Number Systems & Logic Gates",
-    date: "16 Aug 2026  ·  09:00 AM – 12:00 PM",
-    location: "MH School of Excellence, Thihariya",
-    instructor: "Mohamed Mufassir",
-    description:
-      "Master number base conversions, binary arithmetic, and logic gate truth tables. Gain a solid foundation in the core mathematics of computer systems through hands-on practical exercises.",
-    color: "#00AEEF",
-    poster: workshopPosters["ws-poster-1"],
-    // 4 unique real photos for the 2×2 grid
-    gridImages: [
-      workshopSessionImages["workshop-4"],
-      workshopSessionImages["workshop-3"],
-      workshopSessionImages["workshop-2"],
-      workshopSessionImages["workshop-1"],
-    ],
-    // all 4 real session photos for the lightbox
-    allImages: [
-      workshopSessionImages["workshop-1"],
-      workshopSessionImages["workshop-2"],
-      workshopSessionImages["workshop-3"],
-      workshopSessionImages["workshop-4"],
-    ],
-  },
-];
-
-// Corner mask classes — order matches the reference component: [3,2,1,0]
-const CORNER_CLASSES = [
-  "warped-image warped-bottom-right",
-  "warped-image warped-bottom-left",
-  "warped-image warped-top-right",
-  "warped-image warped-top-left",
-];
-
-// â”€â”€â”€ Diced Workshop Section â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-function DicedWorkshopSection({
-  workshop,
-  onImageClick,
-  reversed = false,
-}: {
-  workshop: (typeof workshops)[0];
-  onImageClick: (imgs: string[], idx: number) => void;
-  reversed?: boolean;
-}) {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const [isMobile, setIsMobile] = useState(false);
-
-  useEffect(() => {
-    const check = () => {
-      if (containerRef.current)
-        setIsMobile(containerRef.current.offsetWidth < 900);
+// Sessions come from the dashboard (Class Gallery); the first one falls back to the built-in photos.
+function useGallerySessions() {
+  const saved = useBlock("workshopGallery", workshopGallerySessions);
+  return saved.map((s, i) => {
+    const builtin = i === 0 && !s.photos?.length;
+    return {
+      ...s,
+      builtin,
+      photos: orBuiltin(s.photos, i === 0 ? Object.values(workshopSessionImages) : []),
+      poster: orBuiltin(s.poster, i === 0 ? workshopPosters["ws-poster-1"] : ""),
     };
-    check();
-    window.addEventListener("resize", check);
-    return () => window.removeEventListener("resize", check);
-  }, []);
-
-  return (
-    <div
-      ref={containerRef}
-      className="w-full"
-      style={{
-        display: "flex",
-        flexDirection: isMobile ? "column" : reversed ? "row-reverse" : "row",
-        alignItems: "stretch",
-        gap: "3rem",
-        padding: "3rem 0",
-      }}
-    >
-      {/* â”€â”€ LEFT: Text content â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
-      <div
-        style={{
-          flex: 1,
-          display: "flex",
-          flexDirection: "column",
-          justifyContent: "center",
-          maxWidth: isMobile ? "100%" : "48%",
-        }}
-      >
-        {/* Tag */}
-        <motion.span
-          initial={{ opacity: 0, y: 16 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.5 }}
-          className="font-mono text-xs tracking-[0.25em] uppercase mb-3 block"
-          style={{ color: workshop.color }}
-        >
-          {workshop.tag}
-        </motion.span>
-
-        {/* Title */}
-        <motion.h2
-          initial={{ opacity: 0, y: 16 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.5, delay: 0.1 }}
-          className="font-display font-bold text-white leading-tight mb-0"
-          style={{ fontSize: "clamp(2rem, 4vw, 3.2rem)" }}
-        >
-          Workshop on{" "}
-          <span
-            style={{
-              backgroundImage: `linear-gradient(135deg, #ffffff, ${workshop.color})`,
-              WebkitBackgroundClip: "text",
-              WebkitTextFillColor: "transparent",
-            }}
-          >
-            {workshop.title}
-          </span>
-        </motion.h2>
-
-        {/* Animated separator */}
-        <motion.div
-          initial={{ width: 0 }}
-          whileInView={{ width: "6rem" }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.5, delay: 0.2 }}
-          className="h-1 rounded-full my-5"
-          style={{ background: workshop.color }}
-        />
-
-        {/* Description */}
-        <motion.p
-          initial={{ opacity: 0, y: 16 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.5, delay: 0.3 }}
-          className="text-[#8A99AD] leading-relaxed mb-6"
-          style={{ fontSize: "1rem" }}
-        >
-          {workshop.description}
-        </motion.p>
-
-        {/* Meta info */}
-        <motion.div
-          initial={{ opacity: 0, y: 12 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.5, delay: 0.35 }}
-          className="flex flex-col gap-1.5 mb-8"
-        >
-          {[
-            { label: "Date", value: workshop.date },
-            { label: "Location", value: workshop.location },
-            { label: "Instructor", value: workshop.instructor },
-          ].map(({ label, value }) => (
-            <div key={label} className="flex items-start gap-3 text-sm font-mono">
-              <span className="text-white/30 w-20 shrink-0">{label}</span>
-              <span className="text-white/70">{value}</span>
-            </div>
-          ))}
-        </motion.div>
-
-        {/* CTA */}
-        <motion.div
-          initial={{ opacity: 0, y: 12 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.5, delay: 0.45 }}
-        >
-          <button
-            onClick={() => onImageClick(workshop.allImages, 0)}
-            className="group inline-flex items-center gap-2 px-7 py-3.5 rounded-full font-bold text-sm transition-all duration-300"
-            style={{
-              background: workshop.color,
-              color: "#070B14",
-              boxShadow: `0 0 0 0 ${workshop.color}`,
-            }}
-            onMouseEnter={(e) =>
-              (e.currentTarget.style.boxShadow = `0 0 24px 4px ${workshop.color}50`)
-            }
-            onMouseLeave={(e) =>
-              (e.currentTarget.style.boxShadow = `0 0 0 0 ${workshop.color}`)
-            }
-          >
-            View Session Photos
-            <ArrowRight
-              size={16}
-              className="transition-transform duration-300 group-hover:translate-x-1"
-            />
-          </button>
-        </motion.div>
-      </div>
-
-      {/* â”€â”€ RIGHT: 2Ã—2 Warped image grid â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
-      <div
-        style={{
-          flex: 1,
-          maxWidth: isMobile ? "100%" : "52%",
-          display: "flex",
-          alignItems: "center",
-        }}
-      >
-        <motion.div
-          initial={{ opacity: 0, scale: 0.96 }}
-          whileInView={{ opacity: 1, scale: 1 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.7, delay: 0.2 }}
-          style={{
-            display: "grid",
-            gridTemplateColumns: "repeat(2, 1fr)",
-            gap: "16px",
-            width: "100%",
-            aspectRatio: "1 / 1",
-          }}
-        >
-          {workshop.gridImages.map((src, index) => (
-            <div
-              key={index}
-              style={{
-                position: "relative",
-                width: "100%",
-                paddingBottom: "100%",
-                overflow: "hidden",
-                borderRadius: "20px",
-                cursor: "pointer",
-              }}
-              onClick={() => onImageClick(workshop.allImages, index)}
-              className="group"
-            >
-              <img
-                src={src}
-                alt={`${workshop.title} â€” photo ${index + 1}`}
-                className={`${CORNER_CLASSES[index]} transition-transform duration-500 group-hover:scale-105`}
-                style={{
-                  position: "absolute",
-                  top: 0,
-                  left: 0,
-                  width: "100%",
-                  height: "100%",
-                  objectFit: "cover",
-                }}
-              />
-              {/* hover tint */}
-              <div
-                className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-400 flex items-center justify-center"
-                style={{
-                  background: `${workshop.color}20`,
-                  borderRadius: "20px",
-                }}
-              >
-                <span className="text-white text-xs font-mono tracking-widest uppercase bg-black/50 px-3 py-1.5 rounded-full backdrop-blur-sm flex items-center gap-1">
-                  View <ExternalLink size={12} />
-                </span>
-              </div>
-            </div>
-          ))}
-        </motion.div>
-      </div>
-    </div>
-  );
+  });
 }
 
-// â”€â”€â”€ Lightbox â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-function Lightbox({
-  images,
-  startIndex,
-  onClose,
-}: {
-  images: string[];
-  startIndex: number;
-  onClose: () => void;
-}) {
-  const [idx, setIdx] = useState(startIndex);
-  const prev = () => setIdx((i) => (i - 1 + images.length) % images.length);
-  const next = () => setIdx((i) => (i + 1) % images.length);
+type Session = ReturnType<typeof useGallerySessions>[number];
+
+interface Moment {
+  image: string;
+  group: "Workshop sessions" | "Student projects";
+  chip: string;
+  title: string;
+  text: string;
+  /* Keeps the top of a portrait poster in view. */
+  top?: boolean;
+}
+
+/* What each built-in photo shows, in the order of workshopSessionImages. */
+const builtinCaptions = [
+  { title: "Workshop in Session", text: "Number Systems & Logic Gates, taught to a full hall." },
+  { title: "Workshop Bookmarks", text: "Bookmarks prepared for our workshop students." },
+  { title: "Why Learn With Us", text: "Our TechTitude Labs banner at the venue." },
+  { title: "Workshop Poster", text: "Contents, date and venue of the session.", top: true },
+];
+
+function momentsFrom(sessions: Session[], buildPhotos: Record<string, string>): Moment[] {
+  const photos: Moment[] = sessions.flatMap((s) =>
+    s.photos.map((image, p) => ({
+      image,
+      group: "Workshop sessions" as const,
+      chip: "Workshop",
+      title: (s.builtin && builtinCaptions[p]?.title) || s.title,
+      text: (s.builtin && builtinCaptions[p]?.text) || `${s.date} · ${s.location}`,
+      top: s.builtin && builtinCaptions[p]?.top,
+    })),
+  );
+  const builds: Moment[] = studentBuilds.map((b) => ({
+    image: buildPhotos[b.imageKey],
+    group: "Student projects",
+    chip: b.category,
+    title: b.title,
+    text: b.desc,
+  }));
+  return [...photos, ...builds];
+}
+
+const filters = ["All", "Workshop sessions", "Student projects"];
+
+const facts: { title: string; text: string; icon: LucideIcon }[] = [
+  { title: "Hands-On", text: "Lab practicals", icon: Monitor },
+  { title: "O/L ICT", text: "Grade 10 & 11", icon: GraduationCap },
+  { title: "Certificate", text: "On completion", icon: Award },
+  { title: "In Person", text: "Thihariya", icon: MapPin },
+];
+
+function Lightbox({ images, start, onClose }: { images: string[]; start: number; onClose: () => void }) {
+  const [index, setIndex] = useState(start);
+  const step = (by: number) => setIndex((i) => (i + by + images.length) % images.length);
 
   useEffect(() => {
-    const handler = (e: KeyboardEvent) => {
+    const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
-      if (e.key === "ArrowLeft") prev();
-      if (e.key === "ArrowRight") next();
+      if (e.key === "ArrowLeft") setIndex((i) => (i - 1 + images.length) % images.length);
+      if (e.key === "ArrowRight") setIndex((i) => (i + 1) % images.length);
     };
-    window.addEventListener("keydown", handler);
-    return () => window.removeEventListener("keydown", handler);
-  }, []);
+    window.addEventListener("keydown", onKey);
+    document.body.style.overflow = "hidden";
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.body.style.overflow = "";
+    };
+  }, [images.length, onClose]);
 
+  const control = "absolute grid h-11 w-11 place-items-center rounded-full border border-white/20 bg-white/10 text-white hover:bg-white/25";
   return (
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      className="fixed inset-0 z-[100] bg-[#070B14]/95 backdrop-blur-xl flex items-center justify-center p-4"
-      onClick={onClose}
-    >
-      <button
-        onClick={onClose}
-        className="absolute top-6 right-6 w-10 h-10 rounded-full bg-white/10 border border-white/20 flex items-center justify-center hover:bg-white/20 transition-colors z-10"
-      >
-        <X size={18} />
-      </button>
-      <button
-        onClick={(e) => { e.stopPropagation(); prev(); }}
-        className="absolute left-4 md:left-10 w-10 h-10 rounded-full bg-white/10 border border-white/20 flex items-center justify-center hover:bg-white/20 transition-colors text-white z-10"
-      >
-        <ChevronLeft size={22} />
-      </button>
-
-      <motion.div
-        key={idx}
-        initial={{ opacity: 0, scale: 0.95 }}
-        animate={{ opacity: 1, scale: 1 }}
-        exit={{ opacity: 0 }}
-        transition={{ duration: 0.25 }}
-        className="max-w-4xl w-full flex flex-col items-center gap-4"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <img
-          src={images[idx]}
-          className="w-full max-h-[75vh] object-contain rounded-2xl border border-white/10"
-        />
-        <p className="text-[#8A99AD]/60 text-xs font-mono">
-          {idx + 1} / {images.length}
-        </p>
-      </motion.div>
-
-      <button
-        onClick={(e) => { e.stopPropagation(); next(); }}
-        className="absolute right-4 md:right-10 w-10 h-10 rounded-full bg-white/10 border border-white/20 flex items-center justify-center hover:bg-white/20 transition-colors text-white z-10"
-      >
-        <ChevronRight size={22} />
-      </button>
+    <motion.div role="dialog" aria-modal="true" aria-label="Photo viewer" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose} className="fixed inset-0 z-[100] flex flex-col items-center justify-center gap-4 bg-night/95 p-4 text-white">
+      <img src={images[index]} alt={`Photo ${index + 1} of ${images.length}`} onClick={(e) => e.stopPropagation()} className="max-h-[80vh] max-w-full rounded-2xl object-contain" />
+      <p className="text-sm text-mist">{index + 1} / {images.length}</p>
+      <button type="button" autoFocus aria-label="Close" onClick={onClose} className={cn(control, "right-4 top-4")}><X size={20} /></button>
+      <button type="button" aria-label="Previous photo" onClick={(e) => { e.stopPropagation(); step(-1); }} className={cn(control, "bottom-4 left-4 md:bottom-auto md:left-8 md:top-1/2")}><ChevronLeft size={22} /></button>
+      <button type="button" aria-label="Next photo" onClick={(e) => { e.stopPropagation(); step(1); }} className={cn(control, "bottom-4 right-4 md:bottom-auto md:right-8 md:top-1/2")}><ChevronRight size={22} /></button>
     </motion.div>
   );
 }
 
-// ─── Page ──────────────────────────────────────────────────────────────────────
+function Heading({ className, children }: { className?: string; children: ReactNode }) {
+  return <h2 className={cn("font-display text-3xl font-bold leading-tight tracking-tight text-deep sm:text-[2.5rem]", className)}>{children}</h2>;
+}
+
+/* Positions match the blank cards drawn into the hero artwork. */
+const heroCards = [
+  { title: "Hands-On", text: "Practicals", box: "left-[2.5%] top-[18.6%] h-[15.4%] w-[22.4%]" },
+  { title: "O/L ICT", text: "Grade 10 & 11", box: "left-[73.3%] top-[28%] h-[15.2%] w-[25.6%]" },
+  { title: "Live Labs", text: "Learn by doing", box: "left-[1.9%] top-[66%] h-[15.2%] w-[24.6%]" },
+];
+
+function Hero() {
+  const photo = usePhotos("galleryImages");
+  return (
+    <section className={cn("overflow-hidden pt-28 md:pt-32", heroHeight)}>
+      <div className="wrap grid items-center gap-10 lg:grid-cols-[1fr_1fr] lg:gap-12">
+        <div className="rise">
+          <h1 className="font-display text-[2rem] font-bold leading-[1.16] tracking-tight text-deep sm:text-[3.4rem]">
+            Explore Our
+            <br />
+            <span className="relative inline-block">
+              Classroom Moments
+              <svg aria-hidden="true" viewBox="0 0 200 14" preserveAspectRatio="none" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" className="absolute -bottom-2 left-0 h-3 w-full text-[#12b5d6]">
+                <path d="M3 8C58 2 142 2 197 6" />
+              </svg>
+            </span>
+            <br />
+            &amp; Student Projects
+            <Icon src={sparkles} className="ml-3 inline h-9 w-9" />
+          </h1>
+          <p className="mt-6 max-w-md leading-relaxed text-soft">Real moments from every session — students learning, building, and growing together.</p>
+          <div className="mt-7 flex flex-wrap gap-3">
+            <Button to="/academy/contact" arrow className="px-7">Join a Class</Button>
+            <Button to="/builds#moments" variant="outline" className="px-7">View the Gallery</Button>
+          </div>
+        </div>
+
+        <div className="rise @container relative mx-auto w-full max-w-[30rem] [animation-delay:0.12s]">
+          <img src={photo.hero} alt="A smiling schoolgirl holding books and a robot model" width={836} height={807} className="h-auto w-full" />
+          {heroCards.map((c) => (
+            <p key={c.title} className={cn("absolute flex flex-col items-center justify-center text-center leading-tight", c.box)}>
+              <span className="text-[4.2cqw] font-bold text-deep">{c.title}</span>
+              <span className="text-[max(10px,2.7cqw)] text-soft">{c.text}</span>
+            </p>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function MomentCard({ moment, onOpen }: { moment: Moment; onOpen: () => void }) {
+  return (
+    <article className="relative flex h-full flex-col rounded-3xl bg-tile p-2.5">
+      {/* Mouse shortcut; keyboard users open the photo with the arrow button. */}
+      <button type="button" tabIndex={-1} aria-hidden="true" onClick={onOpen} className="group block overflow-hidden rounded-2xl">
+        <img src={moment.image} alt="" loading="lazy" className={cn("aspect-[16/10] w-full object-cover transition duration-500 group-hover:scale-105", moment.top && "object-top")} />
+      </button>
+      <p className="mx-2 mt-3 self-start rounded-full bg-white px-2.5 py-0.5 text-xs font-medium text-brand">{moment.chip}</p>
+      <h3 className="mt-2 px-2 text-base font-semibold leading-snug">{moment.title}</h3>
+      <div className="mt-1 flex min-h-14 items-start pb-2 pl-2 pr-16">
+        <p className="line-clamp-2 text-[13px] leading-relaxed text-soft">{moment.text}</p>
+      </div>
+      <ArrowNotch onClick={onOpen} label={`View ${moment.title}`} small />
+    </article>
+  );
+}
+
+function SessionDetails({ session: s, onView }: { session: Session; onView: (images: string[]) => void }) {
+  const details = [
+    { icon: Calendar, text: s.date },
+    { icon: MapPin, text: s.location },
+    { icon: User, text: s.instructor },
+  ].filter((d) => d.text);
+  return (
+    <article className="h-full rounded-3xl bg-tile p-6 sm:p-8">
+      {s.tag && <p className="inline-block rounded-full bg-[#eef4ff] px-3 py-1 text-xs font-medium text-brand">{s.tag}</p>}
+      <h3 className="mt-3 text-2xl font-semibold leading-snug">Workshop on {s.title}</h3>
+      <p className="mt-3 max-w-3xl text-[15px] leading-relaxed text-soft">{s.description}</p>
+      <ul className="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-sm text-soft">
+        {details.map(({ icon: Glyph, text }) => (
+          <li key={text} className="flex items-center gap-2"><Glyph size={15} className="shrink-0 text-brand" />{text}</li>
+        ))}
+      </ul>
+      <div className="mt-6 flex flex-wrap gap-3">
+        {s.photos.length > 0 && <Button onClick={() => onView(s.photos)} arrow>View Session Photos</Button>}
+        {s.poster && <Button onClick={() => onView([s.poster])} variant="outline">View poster</Button>}
+      </div>
+    </article>
+  );
+}
+
 export default function Builds() {
-  const [lightbox, setLightbox] = useState<{ images: string[]; idx: number } | null>(null);
+  const sessions = useGallerySessions();
+  const photo = usePhotos("galleryImages");
+  const [filter, setFilter] = useState(filters[0]);
+  const [lightbox, setLightbox] = useState<{ images: string[]; index: number } | null>(null);
+  const moments = momentsFrom(sessions, photo).filter((m) => filter === "All" || m.group === filter);
+  const images = moments.map((m) => m.image);
+  useAcademyTheme();
 
   return (
-    <div className="min-h-screen bg-[#070B14] text-white pt-28 pb-24 selection:bg-[#00AEEF]/30 overflow-clip">
-      {/* Ambient glow */}
-      <div className="fixed top-0 left-1/2 -translate-x-1/2 w-[900px] h-[500px] bg-[#00AEEF]/5 blur-[180px] rounded-full pointer-events-none z-0" />
+    <>
+      <Hero />
 
-      <div className="max-w-7xl mx-auto px-6 relative z-10">
-
-        {/* Page header */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
-          className="mb-4"
-        >
-          <span className="px-4 py-1.5 rounded-full border border-[#00AEEF]/30 bg-[#00AEEF]/10 text-[#00AEEF] text-xs font-mono tracking-widest uppercase inline-block mb-6">
-            Class Gallery
-          </span>
-          <h1 className="text-5xl md:text-6xl font-bold font-display tracking-tight mb-4">
-            Inside Our{" "}
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#00AEEF] via-white to-[#7B2CBF]">
-              Workshops.
-            </span>
-          </h1>
-          <p className="text-[#8A99AD] text-lg max-w-2xl leading-relaxed">
-            Real moments from every session â€” students learning, building, and growing together.
-          </p>
-        </motion.div>
-
-        {/* Divider */}
-        <div className="w-full h-px bg-gradient-to-r from-transparent via-white/10 to-transparent mb-4" />
-
-        {/* Workshop sections */}
-        {workshops.map((ws, i) => (
-          <div key={ws.id}>
-            <DicedWorkshopSection
-              workshop={ws}
-              onImageClick={(imgs, idx) => setLightbox({ images: imgs, idx })}
-              reversed={i % 2 !== 0}
-            />
-            {i < workshops.length - 1 && (
-              <div className="w-full h-px bg-gradient-to-r from-transparent via-white/10 to-transparent" />
-            )}
+      <section id="moments" className={cn("scroll-mt-24", whiteBand)}>
+        <div className="wrap">
+          <h2 className="sr-only">Gallery</h2>
+          <div className="flex flex-wrap gap-2" role="group" aria-label="Filter the gallery">
+            {filters.map((f) => (
+              <button key={f} type="button" aria-pressed={filter === f} onClick={() => setFilter(f)} className={cn("rounded-xl px-4 py-2 text-sm font-medium transition-colors", filter === f ? "bg-brand text-white" : "bg-tile text-soft hover:text-brand")}>
+                {f}
+              </button>
+            ))}
           </div>
-        ))}
-      </div>
+          <ul className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {moments.map((moment, i) => (
+              <li key={moment.image}>
+                <Reveal delay={(i % 3) * 0.06} className="h-full">
+                  <MomentCard moment={moment} onOpen={() => setLightbox({ images, index: i })} />
+                </Reveal>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
 
-      {/* Lightbox */}
+      <section className={blueBand}>
+        <div className="wrap">
+          <Heading>
+            About the Session
+            <Icon src={asterisk} className="ml-2 inline h-9 w-9" />
+          </Heading>
+          <ul className="mt-8 grid gap-5">
+            {sessions.map((s) => (
+              <li key={s.id || s.title}>
+                <SessionDetails session={s} onView={(list) => setLightbox({ images: list, index: 0 })} />
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <section className={navyBand}>
+        <div className="wrap grid items-center gap-8 lg:grid-cols-[18rem_1fr]">
+          <div className="relative">
+            <Heading className="text-white">Inside Our Class Life</Heading>
+            <Icon src={arrowLoop} className="absolute -bottom-12 left-24 hidden h-12 w-24 lg:block" />
+          </div>
+          <ul className="grid grid-cols-2 gap-4 md:grid-cols-4">
+            {facts.map(({ title, text, icon: Glyph }, i) => (
+              <li key={title} className={cn("rounded-2xl p-4", i % 2 ? "bg-[#22c8ee] text-night" : "bg-brand text-white")}>
+                <p className="flex items-center gap-2 text-lg font-bold leading-tight"><Glyph size={18} className="shrink-0" />{title}</p>
+                <p className="mt-1 text-xs">{text}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
       <AnimatePresence>
-        {lightbox && (
-          <Lightbox
-            images={lightbox.images}
-            startIndex={lightbox.idx}
-            onClose={() => setLightbox(null)}
-          />
-        )}
+        {lightbox && <Lightbox images={lightbox.images} start={lightbox.index} onClose={() => setLightbox(null)} />}
       </AnimatePresence>
-    </div>
+
+      <Banner title="Be in the next photo." lead="Join our upcoming batches." className="bg-white py-14 md:py-20" />
+    </>
   );
 }
