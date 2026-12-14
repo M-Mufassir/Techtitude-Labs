@@ -117,23 +117,23 @@ export default function Gateway() {
   const [before, after] = gatewayContent.line.split(gatewayContent.highlight);
 
   return (
-    <div onClick={() => !choosing && setWelcomed(true)} className="relative flex min-h-[100dvh] w-full flex-col justify-center overflow-x-hidden bg-[#fbfaff] px-4 py-8 font-body text-[#0b1147] sm:px-[5%]">
+    <div onClick={() => !choosing && setWelcomed(true)} className={`relative flex min-h-[100dvh] w-full flex-col justify-center overflow-x-hidden bg-[#fbfaff] px-4 py-8 font-body text-[#0b1147] sm:px-[5%] ${choosing ? "max-sm:py-3" : ""}`}>
       <Backdrop />
 
       {/* WELCOME: centred first, then it moves up to make room for the two choices */}
       <motion.header layout="position" transition={{ duration: 0.9, ease: EASE }} className="relative flex flex-col items-center text-center">
         <motion.div {...reveal(0.1)}>
-          <Logo variant="dark" className={choosing ? "!h-14 md:!h-20" : "!h-24 md:!h-36"} />
+          <Logo variant="dark" className={choosing ? "!h-14 max-sm:!h-11 md:!h-20" : "!h-24 md:!h-36"} />
         </motion.div>
-        <motion.h1 {...reveal(0.35)} className="mt-4 font-display text-[clamp(2rem,3.8vw,4.5rem)] font-bold leading-[1.1] tracking-tight">
+        <motion.h1 {...reveal(0.35)} className={`mt-4 font-display text-[clamp(2rem,3.8vw,4.5rem)] font-bold leading-[1.1] tracking-tight ${choosing ? "max-sm:mt-2 max-sm:text-[1.6rem]" : ""}`}>
           {gatewayContent.welcome} <span className="whitespace-nowrap bg-gradient-to-r from-[#1673e6] to-[#6a1fc4] bg-clip-text text-transparent">{gatewayContent.brand}</span>
         </motion.h1>
-        <motion.p {...reveal(0.8)} className="mt-1 text-[clamp(1.15rem,2.1vw,2.6rem)] font-bold leading-snug tracking-tight">
+        <motion.p {...reveal(0.8)} className={`mt-1 text-[clamp(1.15rem,2.1vw,2.6rem)] font-bold leading-snug tracking-tight ${choosing ? "max-sm:text-base" : ""}`}>
           {before}<span className="text-[#7b2be0]">{gatewayContent.highlight}</span>{after}
         </motion.p>
         <motion.div {...reveal(1.25)}>
-          <span aria-hidden className="mx-auto mt-[clamp(.75rem,1.1vw,1.4rem)] block h-[3px] w-20 rounded-full bg-gradient-to-r from-[#1673e6] to-[#8b3cf0]" />
-          <p className="mt-[clamp(.75rem,1.1vw,1.4rem)] text-[clamp(1rem,1.5vw,1.8rem)]">{gatewayContent.prompt}</p>
+          <span aria-hidden className={`mx-auto mt-[clamp(.75rem,1.1vw,1.4rem)] block h-[3px] w-20 rounded-full bg-gradient-to-r from-[#1673e6] to-[#8b3cf0] ${choosing ? "max-sm:hidden" : ""}`} />
+          <p className={`mt-[clamp(.75rem,1.1vw,1.4rem)] text-[clamp(1rem,1.5vw,1.8rem)] ${choosing ? "max-sm:mt-1 max-sm:text-sm" : ""}`}>{gatewayContent.prompt}</p>
         </motion.div>
       </motion.header>
       {!choosing && (
@@ -144,7 +144,7 @@ export default function Gateway() {
 
       {/* TWO CHOICES. Side by side, the column widths follow the artwork shapes so both cards are the same height. */}
       {choosing && (
-      <div className="relative mx-auto mt-[max(5.5rem,5vw)] grid w-full max-w-[1880px] grid-cols-1 gap-x-[2%] gap-y-16 max-xl:max-w-[920px] xl:grid-cols-[2.527fr_2.214fr]">
+      <div className="relative mx-auto mt-[max(5.5rem,5vw)] grid w-full max-w-[1880px] grid-cols-1 gap-x-[2%] gap-y-16 max-xl:max-w-[920px] max-sm:mt-11 max-sm:max-w-[min(100%,44svh)] max-sm:gap-y-10 xl:grid-cols-[2.527fr_2.214fr]">
         {(["academy", "dev"] as const).map((zone, i) => {
           const z = ZONES[zone];
           const c = gatewayContent[zone];
@@ -167,16 +167,17 @@ export default function Gateway() {
                 </span>
 
                 <span
-                  className={`-mt-4 flex flex-col items-start rounded-b-2xl px-6 pb-6 pt-9 shadow-[0_18px_30px_-16px_rgb(40_40_140/.55)] @md:absolute @md:bottom-0 @md:z-20 @md:m-0 @md:justify-center @md:rounded-none @md:!bg-none @md:p-0 @md:pb-[2cqh] @md:shadow-none ${z.text}`}
+                  className={`-mt-4 grid grid-cols-[1fr_auto] items-center gap-x-2 rounded-b-2xl px-4 pb-3 pt-6 @md:flex @md:flex-col @md:gap-x-0 shadow-[0_18px_30px_-16px_rgb(40_40_140/.55)] @md:absolute @md:bottom-0 @md:z-20 @md:m-0 @md:justify-center @md:rounded-none @md:!bg-none @md:p-0 @md:pb-[2cqh] @md:shadow-none ${z.text}`}
                   style={{ backgroundImage: z.panel }}
                 >
-                  <span className="block font-display text-3xl font-bold leading-tight tracking-tight @md:text-[11cqh] @md:leading-[1.1]">{c.title}</span>
-                  <span className="block text-base font-medium leading-snug @md:text-[max(12px,5.8cqh)]">{c.tagline}</span>
-                  <span aria-hidden className="my-3 block h-px w-3/4 shrink-0 bg-white/40 @md:my-[1.5cqh]" />
-                  <span className="block text-sm leading-snug text-white/95 @md:text-[max(11px,4.8cqh)]">{c.description}</span>
-                  <span className={`mt-4 inline-flex items-center gap-2 whitespace-nowrap rounded-xl bg-white px-5 py-2.5 text-sm font-bold @md:mt-[3cqh] @md:gap-[2.5cqh] @md:px-[7cqh] @md:py-[2.3cqh] @md:text-[max(11px,4.8cqh)] ${z.ink}`}>
-                    {c.cta}
-                    <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1 @md:h-[6cqh] @md:w-[6cqh]" strokeWidth={2.5} />
+                  <span className="col-start-1 block font-display text-[1.35rem] font-bold leading-tight tracking-tight @md:text-[11cqh] @md:leading-[1.1]">{c.title}</span>
+                  <span className="col-start-1 block text-[0.8rem] font-medium leading-snug @md:text-[max(12px,5.8cqh)]">{c.tagline}</span>
+                  <span aria-hidden className="my-3 block h-px w-3/4 shrink-0 bg-white/40 @max-md:hidden @md:my-[1.5cqh]" />
+                  <span className="block text-sm leading-snug text-white/95 @max-md:hidden @md:text-[max(11px,4.8cqh)]">{c.description}</span>
+                  <span className={`col-start-2 row-span-2 row-start-1 inline-flex items-center gap-2 whitespace-nowrap rounded-xl bg-white px-4 py-2 text-sm font-bold @md:mt-[3cqh] @md:gap-[2.5cqh] @md:px-[7cqh] @md:py-[2.3cqh] @md:text-[max(11px,4.8cqh)] ${z.ink}`}>
+                    <span className="@max-md:hidden">{c.cta}</span>
+                    <span className="@md:hidden">Explore</span>
+                    <ArrowRight className="h-4 w-4 @max-md:hidden transition-transform group-hover:translate-x-1 @md:h-[6cqh] @md:w-[6cqh]" strokeWidth={2.5} />
                   </span>
                 </span>
               </button>
