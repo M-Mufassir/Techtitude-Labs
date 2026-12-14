@@ -78,7 +78,7 @@ export default function Gateway() {
     if (loaded) return;
     const done = () => setLoaded(true);
     window.addEventListener("splash:done", done, { once: true });
-    const fallback = setTimeout(done, 4000);
+    const fallback = setTimeout(done, 9000);
     return () => {
       window.removeEventListener("splash:done", done);
       clearTimeout(fallback);
