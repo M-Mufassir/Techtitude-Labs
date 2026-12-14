@@ -24,3 +24,9 @@ dist-ssr
 *.sw?
 .vercel
 .env*
+
+# Admin-uploaded media (local dev)
+uploads/
+
+# Local database file (used when TURSO_DATABASE_URL is empty)
+local.db*
