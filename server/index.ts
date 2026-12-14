@@ -1,13 +1,13 @@
 import "dotenv/config";
 import bcrypt from "bcryptjs";
 import express, { type NextFunction, type Request, type Response } from "express";
-import contactHandler from "../api/contact.ts";
-import { BLOCKS, isBlockKey, validBlockShape } from "./blocks.ts";
-import { assertAuthConfigured, clearSession, currentAdmin, rateLimit, requireAdmin, setSession } from "./auth.ts";
-import { query } from "./db.ts";
-import { publicFaqs, publicProjects, publicTeam, publicTestimonials, publicWorkshops } from "./public.ts";
-import * as repo from "./repo.ts";
-import { deleteMedia, listMedia, saveMedia, serveMedia, storageInfo, upload } from "./uploads.ts";
+import contactHandler from "../api/contact.js";
+import { BLOCKS, isBlockKey, validBlockShape } from "./blocks.js";
+import { assertAuthConfigured, clearSession, currentAdmin, rateLimit, requireAdmin, setSession } from "./auth.js";
+import { query } from "./db.js";
+import { publicFaqs, publicProjects, publicTeam, publicTestimonials, publicWorkshops } from "./public.js";
+import * as repo from "./repo.js";
+import { deleteMedia, listMedia, saveMedia, serveMedia, storageInfo, upload } from "./uploads.js";
 
 assertAuthConfigured();
 
@@ -228,4 +228,7 @@ app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
 });
 
 const port = Number(process.env.API_PORT ?? 4000);
-app.listen(port, () => console.log(`API listening on http://localhost:${port}`));
+// Vercel runs the app as a function (api/server.ts), so only a local run opens a port.
+if (!process.env.VERCEL) app.listen(port, () => console.log(`API listening on http://localhost:${port}`));
+
+export default app;

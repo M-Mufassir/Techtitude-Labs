@@ -1,6 +1,14 @@
 {
   "rewrites": [
     {
+      "source": "/api/(.*)",
+      "destination": "/api/server"
+    },
+    {
+      "source": "/uploads/(.*)",
+      "destination": "/api/server"
+    },
+    {
       "source": "/((?!api/.*).*)",
       "destination": "/index.html"
     }

@@ -1,5 +1,5 @@
 import type { InArgs } from "@libsql/client";
-import { query, type Row } from "./db.ts";
+import { query, type Row } from "./db.js";
 
 export type FieldType = "string" | "text" | "int" | "bool" | "datetime" | "json";
 

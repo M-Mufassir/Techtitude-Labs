@@ -2,7 +2,7 @@
 import { randomBytes } from "node:crypto";
 import type { Request, Response } from "express";
 import multer from "multer";
-import { query } from "./db.ts";
+import { query } from "./db.js";
 
 // The extension is chosen by us from the checked mime type, never taken from the client's file name.
 const EXT: Record<string, string> = {

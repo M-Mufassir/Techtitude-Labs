@@ -1,6 +1,6 @@
 // Maps database rows to the exact shapes the React pages already consume from content.ts,
 // so switching a page from static data to the API is a one-line change.
-import type { Row } from "./db.ts";
+import type { Row } from "./db.js";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 

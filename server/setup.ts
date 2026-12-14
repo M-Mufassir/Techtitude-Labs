@@ -10,9 +10,9 @@ import {
   teamMembersContent,
   testimonials,
   workshops,
-} from "../src/data/content.ts";
-import { client, query, usingTurso } from "./db.ts";
-import * as repo from "./repo.ts";
+} from "../src/data/content.js";
+import { client, query, usingTurso } from "./db.js";
+import * as repo from "./repo.js";
 
 async function createTables() {
   await client.executeMultiple(readFileSync(new URL("./schema.sql", import.meta.url), "utf8"));
