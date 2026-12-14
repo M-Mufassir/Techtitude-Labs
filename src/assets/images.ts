@@ -1,36 +1,6 @@
-import pos1 from './projects_images/POS-desktop/img-1.png';
-import pos2 from './projects_images/POS-desktop/img-2.png';
-import pos3 from './projects_images/POS-desktop/img-3.png';
-import pos4 from './projects_images/POS-desktop/img-4.png';
-
-
-import rest1 from './projects_images/restaurantwebsite/img-1.png';
-import rest2 from './projects_images/restaurantwebsite/img-2.png';
-import rest3 from './projects_images/restaurantwebsite/img-3.png';
-
-import jew1 from './projects_images/jewellerywebsite/img-1.png';
-import jew2 from './projects_images/jewellerywebsite/img-2.png';
-import jew3 from './projects_images/jewellerywebsite/img-3.png';
-
-import book1 from './projects_images/bookingsystem/img-1.png';
-import book2 from './projects_images/bookingsystem/img-2.png';
-import book3 from './projects_images/bookingsystem/img-3.png';
-
-import hard1 from './projects_images/hardwarewebsite/img-1.png';
-import hard2 from './projects_images/hardwarewebsite/img-2.png';
-import hard3 from './projects_images/hardwarewebsite/img-3.png';
-
-import detect1 from './projects_images/Plant_Disease_Detection/Detex_Site-1.png';
-import detect2 from './projects_images/Plant_Disease_Detection/Detex_Site-2.png';
-
-import herit1 from './projects_images/Heritedge/Herit-Edge-1.png';
-import herit2 from './projects_images/Heritedge/Herit-Edge-2.png';
-import herit3 from './projects_images/Heritedge/Herit-Edge-3.png';
-
-import saththar from './projects_images/saththarfeeds/saththar_feeds.png';
-
-import valdore1 from './projects_images/Valdore_Estates/Estate-1.png';
-import valdore2 from './projects_images/Valdore_Estates/Estate-2.png';
+/* Team, workshop, student and project pictures are kept in the database, not in this folder.
+   These are the addresses of the starting pictures; uploads made in the dashboard replace them. */
+const db = (name: string) => `/uploads/${name}`;
 
 // Test images from Our_Work folder
 import testImage1 from './Our_Work/image-1.jpg';
@@ -44,40 +14,23 @@ import testImage6 from './Our_Work/image-6.jpg';
 import focalVideoImport from './Our_Work/focal-vedio.mp4';
 export const focalVideo = focalVideoImport;
 
-// Team Members
-import ceoImage from './Team_Members/CEO.png';
-import founderImage from './Team_Members/Founder.png';
-import coFounderImage from './Team_Members/Co- Founder.png';
-import ctoImage from './Team_Members/CTO.png';
-import softwareEngineerImage from './Team_Members/Software Engineer.png';
-
 // Workshop 1 — Real session photos
-import workshopImg1 from './Workshop_Images/WS-1/ws11.jpeg';
-import workshopImg2 from './Workshop_Images/WS-1/ws12.jpeg';
-import workshopImg3 from './Workshop_Images/WS-1/ws13.jpeg';
-import workshopImg4 from './Workshop_Images/WS-1/ws14.jpg';
-
 export const workshopSessionImages = {
-  "workshop-1": workshopImg1,
-  "workshop-2": workshopImg2,
-  "workshop-3": workshopImg3,
-  "workshop-4": workshopImg4,
+  "workshop-1": db("1797266604463-5b5360690553.webp"),
+  "workshop-2": db("1797266605179-3dbab789fbf4.webp"),
+  "workshop-3": db("1797266605887-98afd8c8101a.webp"),
+  "workshop-4": db("1797266610399-a11d71e5296d.webp"),
 };
 
 // Workshop Posters
-import wsPoster1 from './WS_Posters/WS-1.jpg';
-
 export const workshopPosters = {
-  "ws-poster-1": wsPoster1,
+  "ws-poster-1": db("1797266611034-55f6dd0d4e70.webp"),
 };
 
 // Student build showcase (Builds page)
-import cafeWebsiteImage from './Students_Works/Cafe_website.png';
-import robotArmImage from './Students_Works/robot_arm.png';
-
 export const studentBuildImages = {
-  "cafe-website": cafeWebsiteImage,
-  "robot-arm": robotArmImage,
+  "cafe-website": db("1797266607679-450ed06d49b8.webp"),
+  "robot-arm": db("1797266606681-da6ed5695a08.webp"),
 };
 
 export const projectShowcaseImages = {
@@ -95,15 +48,15 @@ export const projectShowcaseImages = {
   "image-12": testImage3,
   "image-13": testImage5,
   "image-14": testImage2,
-  "image-15": herit3 // focal image
+  "image-15": testImage3 // focal image
 };
 
 export const teamMembersImages = {
-  "image-1": founderImage,
-  "image-2": coFounderImage,
-  "image-3": ceoImage,
-  "image-4": ctoImage,
-  "image-5": softwareEngineerImage,
+  "image-1": db("1797266611961-db8a71f7823d.webp"), // Founder
+  "image-2": db("1797266612639-4b87e3dce25a.webp"), // Co-Founder
+  "image-3": db("1797266613128-e4102cb4744a.webp"), // CEO
+  "image-4": db("1797266613593-16c9f34ba482.webp"), // CTO
+  "image-5": db("1797267393472-805877676f61.webp"), // Software Engineer
   "image-6": "https://i.pravatar.cc/400?img=16"
 };
 
@@ -115,14 +68,5 @@ export const velocityReelImages = {
   "image-5": "https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=800&q=80"
 };
 
-export const proofLedgerImages: Record<string, string[]> = {
-  "project-pos": [pos1, pos2, pos3, pos4],
-  "project-saththar-feeds": [saththar],
-  "valdore-estates": [valdore1, valdore2],
-  "project-detectx": [detect1, detect2],
-  "project-herit-edge": [herit1, herit2, herit3],
-  "project-restaurant": [rest1, rest2, rest3],
-  "project-jewellery": [jew1, jew2, jew3],
-  "project-booking": [book1, book2, book3],
-  "project-hardware": [hard1, hard2, hard3],
-};
+/* Project screenshots are added in the dashboard. */
+export const proofLedgerImages: Record<string, string[]> = {};
