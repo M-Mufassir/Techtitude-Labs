@@ -98,7 +98,7 @@ export default function ImageSlideshow({ images = [], alt = "" }: ImageSlideshow
                   e.stopPropagation();
                   goTo(i);
                 }}
-                className={`h-1.5 rounded-full transition-all duration-300 ${
+                className={`relative after:absolute after:-inset-x-1 after:-inset-y-3 h-1.5 rounded-full transition-all duration-300 ${
                   i === index ? "w-5 bg-white" : "w-1.5 bg-white/40 hover:bg-white/60"
                 }`}
                 aria-label={`Go to screenshot ${i + 1}`}

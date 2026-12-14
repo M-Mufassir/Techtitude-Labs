@@ -1,98 +1,164 @@
-import { NavLink, useLocation } from "react-router-dom";
+import { useSide } from "../lib/side";
+import type { ReactNode } from "react";
+import { Link } from "react-router-dom";
+import { BuildingIcon, LocationIcon, MailIcon, PenIcon, PhoneIcon, PointerIcon } from "./ContactIcons";
 import Logo from "./Logo";
-import NeuralBackground from "./NeuralBackground";
-import { siteConfig, navigation, socialLinks } from "../data/content";
+import { servicesBuildCards, servicesCapabilityCards } from "../data/content";
+import { useBlock, useSiteConfig } from "../lib/api";
 import { Icon } from "../lib/icons";
 
+const explore = [
+  { label: "Home", to: "/" },
+  { label: "Projects", to: "/portfolio" },
+  { label: "Team", to: "/#team" },
+  { label: "Process", to: "/process" },
+  { label: "Contact", to: "/contact" },
+];
+
+const academy = [
+  { label: "Academy", to: "/academy" },
+  { label: "Courses", to: "/courses" },
+  { label: "Workshops", to: "/workshops" },
+  { label: "Class gallery", to: "/builds" },
+  { label: "Development Studio", to: "/studio" },
+];
+
+/* The Academy and Development footers. The shared pages use the two lists above plus the services. */
+const academySide = [
+  { label: "Academy home", to: "/academy" },
+  { label: "Courses", to: "/courses" },
+  { label: "Workshops", to: "/workshops" },
+  { label: "Class gallery", to: "/builds" },
+  { label: "Student showcase", to: "/student-showcase" },
+];
+
+const studioSide = [
+  { label: "Development home", to: "/studio" },
+  { label: "Services", to: "/services" },
+  { label: "Our Stack", to: "/stack" },
+  { label: "Case Studies", to: "/portfolio" },
+  { label: "Process", to: "/process" },
+];
+
+const company = (side: "academy" | "studio") => [
+  { label: "About", to: `/${side}/about` },
+  { label: "Team", to: `/${side}/about#team` },
+  { label: "Contact", to: `/${side}/contact` },
+  side === "academy" ? { label: "Development", to: "/studio" } : { label: "Academy", to: "/academy" },
+  { label: "TechTitude Labs home", to: "/" },
+];
+
+/* Every footer heading has the same short line under it. */
+function Heading({ children }: { children: ReactNode }) {
+  return (
+    <h2 className="mb-4 text-base font-bold text-white after:mt-2 after:block after:h-1 after:w-10 after:rounded-full after:bg-azure">
+      {children}
+    </h2>
+  );
+}
+
+function Column({ title, links, bullet: Bullet = PenIcon }: { title: string; links: { label: string; to: string }[]; bullet?: typeof PenIcon }) {
+  return (
+    <div>
+      <Heading>{title}</Heading>
+      <ul className="space-y-3">
+        {links.map((l) => (
+          <li key={l.label}>
+            <Link to={l.to} className="-my-1 flex items-baseline gap-3 py-1 transition-colors hover:text-white">
+              <Bullet size={13} className="text-azure" />
+              {l.label}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function Contact({ icon, href, children }: { icon: ReactNode; href?: string; children: ReactNode }) {
+  const row = (
+    <>
+      <span aria-hidden="true" className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-white/25 text-azure transition-colors group-hover:border-azure">
+        {icon}
+      </span>
+      <span className="min-w-0 [overflow-wrap:anywhere]">{children}</span>
+    </>
+  );
+  return (
+    <li>
+      {href ? (
+        <a href={href} className="group flex items-center gap-3 transition-colors hover:text-white">{row}</a>
+      ) : (
+        <div className="flex items-center gap-3">{row}</div>
+      )}
+    </li>
+  );
+}
+
 export default function Footer() {
-  const location = useLocation();
-  const isStudioRoute = ["/studio", "/services", "/portfolio", "/process"].includes(location.pathname);
-  
-  // Use purple/violet for studio, cyan/blue for academy and others
-  const particleColor = isStudioRoute ? "#7B2CBF" : "#00AEEF";
+  const { siteConfig, socialLinks } = useSiteConfig();
+  const { side } = useSide();
+  const toServices = (s: { title: string }) => ({ label: s.title, to: "/services" });
+  const services = useBlock("servicesCapabilityCards", servicesCapabilityCards).map(toServices);
+  const studioServices = useBlock("servicesBuildCards", servicesBuildCards).map(toServices);
 
   return (
-    <footer className="relative border-t border-elevated overflow-hidden bg-[#070B14]">
-      {/* Background Animation */}
-      <div className="absolute inset-0 z-0 opacity-60">
-        <NeuralBackground color={particleColor} particleCount={isStudioRoute ? 400 : 500} speed={isStudioRoute ? 0.9 : 0.7} />
-      </div>
-      
-      {/* Gradient overlay to blend top edge */}
-      <div className="absolute top-0 inset-x-0 h-32 bg-gradient-to-b from-[#070B14] to-transparent z-0 pointer-events-none" />
-
-      {/* Footer Content layered on top */}
-      <div className="relative z-10">
-        <div className="max-w-6xl mx-auto px-6 py-14 grid gap-8 sm:grid-cols-2 lg:grid-cols-4 lg:items-start">
-          <div className="flex flex-col justify-start">
-            <Logo variant="footer" className="!h-44 sm:!h-48 md:!h-44 lg:!h-48 object-contain" />
-            <span className="mt-2 text-ink/40 text-xs font-mono">Learn &middot; Build &middot; Innovate</span>
+    <footer className="bg-night text-[15px] text-mist">
+      <div className={`wrap grid gap-10 py-16 sm:grid-cols-2 lg:grid-cols-3 ${side === "academy" ? "xl:grid-cols-[1.3fr_1fr_1fr_1.4fr]" : "xl:grid-cols-[1.2fr_0.7fr_1.15fr_1fr_1.6fr]"}`}>
+        <div>
+          <Logo variant="footer" className="!h-14" />
+          <p className="mt-5 max-w-xs leading-relaxed">
+            Empowering the next generation of innovators through technology. ICT education, software development, and industry-focused training.
+          </p>
+          <div className="mt-7">
+            <Heading>Social Links</Heading>
           </div>
-
-          <div className="font-mono text-sm text-muted flex flex-col gap-2.5">
-            <span className="text-ink/70 mb-1">// sitemap</span>
-            {navigation.footer.map((link) => (
-              <NavLink key={link.path} to={link.path} className="hover:text-accent w-fit transition-colors">{link.label}</NavLink>
-            ))}
-          </div>
-
-          <div className="font-mono text-sm text-muted flex flex-col gap-2.5">
-            <span className="text-ink/70 mb-1">// reach us</span>
-            <a href={`mailto:${siteConfig.email}`} className="hover:text-accent w-fit transition-colors break-all">
-              {siteConfig.email}
-            </a>
-            <a href={siteConfig.phoneHref} className="hover:text-accent w-fit transition-colors">
-              {siteConfig.phone}
-            </a>
-            <a href={siteConfig.whatsapp.href} target="_blank" rel="noopener noreferrer" className="hover:text-accent w-fit transition-colors text-xs text-ink/60">
-              WhatsApp Support &rarr;
-            </a>
-          </div>
-
-          <div className="font-mono text-sm text-muted flex flex-col gap-3">
-            <span className="text-ink/70 mb-1">// follow us</span>
-            <div className="flex flex-col gap-2.5">
-              {socialLinks.map((social) => (
-                <a
-                  key={social.title}
-                  href={social.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={social.title}
-                  className="group flex items-center gap-3 text-muted hover:text-white transition-all w-fit"
-                >
-                  <div className={`w-9 h-9 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center transition-all duration-300 group-hover:scale-105 ${social.colorClass}`}>
-                    <Icon name={social.icon} size={16} />
-                  </div>
-                  <div>
-                    <span className={`text-xs font-medium text-gray-300 transition-colors block ${social.textHoverClass}`}>{social.title}</span>
-                    <span className="text-[10px] text-gray-500 group-hover:text-white/70 transition-colors block">{social.username}</span>
-                  </div>
+          <ul className="flex flex-wrap gap-3">
+            {[...socialLinks, { title: "WhatsApp", username: siteConfig.whatsapp.number, href: siteConfig.whatsapp.href, icon: "MessageCircle" }].map((s) => (
+              <li key={s.title}>
+                <a href={s.href} target="_blank" rel="noopener noreferrer" aria-label={s.title} title={`${s.title}: ${s.username}`} className="grid h-11 w-11 place-items-center rounded-xl border border-azure/60 text-white transition-colors hover:border-azure hover:bg-royal">
+                  <Icon name={s.icon} size={20} />
                 </a>
-              ))}
-            </div>
-          </div>
-        </div>
-
-        <div className="max-w-6xl mx-auto px-6 border-t border-white/5 pt-6 pb-32 lg:pb-24 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-mono text-muted/50">
-          <div>
-            © {new Date().getFullYear()} TechTitude Labs. All rights reserved.
-          </div>
-          <div className="flex items-center gap-3">
-            {socialLinks.map((social) => (
-              <a
-                key={social.title}
-                href={social.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={social.title}
-                title={social.title}
-                className={`w-8 h-8 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-muted hover:text-white transition-all duration-300 ${social.colorClass}`}
-              >
-                <Icon name={social.icon} size={14} />
-              </a>
+              </li>
             ))}
-          </div>
+          </ul>
+        </div>
+        {side === "main" && (
+          <>
+            <Column title="Explore" links={explore} />
+            <Column title="Services" links={services} />
+            <Column title="Academy & Studio" links={academy} />
+          </>
+        )}
+        {side === "academy" && (
+          <>
+            <Column title="Academy" links={academySide} />
+            <Column title="Company" links={company("academy")} />
+          </>
+        )}
+        {side === "studio" && (
+          <>
+            <Column title="Development" links={studioSide} bullet={PointerIcon} />
+            <Column title="Services" links={studioServices} bullet={PointerIcon} />
+            <Column title="Company" links={company("studio")} bullet={PointerIcon} />
+          </>
+        )}
+        <div>
+          <Heading>Reach us</Heading>
+          <ul className="space-y-3">
+            <Contact icon={<BuildingIcon size={18} />}><span className="font-bold text-azure">TechTitude Labs</span></Contact>
+            <Contact icon={<LocationIcon size={18} />}>Thihariya, Sri Lanka</Contact>
+            <Contact icon={<PhoneIcon size={18} />} href={siteConfig.phoneHref}>{siteConfig.phone}</Contact>
+            <Contact icon={<MailIcon size={18} />} href={`mailto:${siteConfig.email}`}>
+              {siteConfig.email.split("@")[0]}<wbr />@{siteConfig.email.split("@")[1]}
+            </Contact>
+          </ul>
+        </div>
+      </div>
+      <div className="border-t border-white/10">
+        <div className="wrap flex flex-col gap-2 py-6 text-sm sm:flex-row sm:justify-between">
+          <p>© {new Date().getFullYear()} <span className="font-semibold text-azure">TechTitude Labs</span>. All rights reserved.</p>
+          <p>Learn · Build · Innovate</p>
         </div>
       </div>
     </footer>

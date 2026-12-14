@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
 import { workshopSessionImages, workshopPosters } from "../assets/images";
+import { useBlock } from "../lib/api";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 type Direction = "left" | "right";
@@ -18,7 +19,8 @@ interface PhotoItem {
 }
 
 // ─── Photo Generator ──────────────────────────────────────────────────────────
-const getPhotos = (isMobile: boolean): PhotoItem[] => [
+// `custom` are photos uploaded in the dashboard; each slot falls back to the built-in photo when none is set.
+const getPhotos = (isMobile: boolean, custom: string[]): PhotoItem[] => [
   {
     id: 1,
     order: 0,
@@ -26,7 +28,7 @@ const getPhotos = (isMobile: boolean): PhotoItem[] => [
     y: isMobile ? "8px" : "15px",
     zIndex: 50,
     direction: "left",
-    src: workshopSessionImages["workshop-1"],
+    src: custom[0] || workshopSessionImages["workshop-1"],
     alt: "Workshop photo 1",
   },
   {
@@ -36,7 +38,7 @@ const getPhotos = (isMobile: boolean): PhotoItem[] => [
     y: isMobile ? "16px" : "32px",
     zIndex: 40,
     direction: "left",
-    src: workshopSessionImages["workshop-2"],
+    src: custom[1] || workshopSessionImages["workshop-2"],
     alt: "Workshop photo 2",
   },
   {
@@ -46,7 +48,7 @@ const getPhotos = (isMobile: boolean): PhotoItem[] => [
     y: isMobile ? "4px" : "8px",
     zIndex: 30,
     direction: "right",
-    src: workshopSessionImages["workshop-3"],
+    src: custom[2] || workshopSessionImages["workshop-3"],
     alt: "Workshop photo 3",
   },
   {
@@ -56,7 +58,7 @@ const getPhotos = (isMobile: boolean): PhotoItem[] => [
     y: isMobile ? "11px" : "22px",
     zIndex: 20,
     direction: "right",
-    src: workshopSessionImages["workshop-4"],
+    src: custom[3] || workshopSessionImages["workshop-4"],
     alt: "Workshop photo 4",
   },
   {
@@ -66,7 +68,7 @@ const getPhotos = (isMobile: boolean): PhotoItem[] => [
     y: isMobile ? "22px" : "44px",
     zIndex: 10,
     direction: "left",
-    src: workshopPosters["ws-poster-1"],
+    src: custom[4] || workshopPosters["ws-poster-1"],
     alt: "Workshop poster",
   },
 ];
@@ -171,7 +173,8 @@ export default function WorkshopPhotoGallery({
     };
   }, [animationDelay]);
 
-  const photos = getPhotos(isMobile);
+  const gallery = useBlock<{ image?: string }[]>("courseGallery", []);
+  const photos = getPhotos(isMobile, gallery.map((g) => g.image ?? ""));
   const size = isMobile ? 140 : 220;
 
   return (
@@ -179,11 +182,11 @@ export default function WorkshopPhotoGallery({
       {/* Subtle Background Grid Accent */}
       <div className="absolute inset-0 top-[100px] -z-10 h-[300px] w-full bg-transparent bg-[linear-gradient(to_right,rgba(255,255,255,0.05)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.05)_1px,transparent_1px)] bg-[size:3rem_3rem] opacity-30 [mask-image:radial-gradient(ellipse_80%_50%_at_50%_0%,#000_70%,transparent_110%)] pointer-events-none" />
 
-      <p className="my-2 text-center text-xs font-mono font-light uppercase tracking-widest text-[#00AEEF]">
+      <p className="my-2 text-center text-xs font-mono font-light uppercase tracking-widest text-[#0291FA]">
         A Journey Through Visual Stories
       </p>
       <h3 className="z-20 mx-auto max-w-2xl text-center text-3xl font-bold font-display text-white md:text-5xl mb-8">
-        Inside Our <span className="text-[#00AEEF]">Workshops</span>
+        Inside Our <span className="text-[#0291FA]">Workshops</span>
       </h3>
 
       <div className="relative mb-8 h-[260px] md:h-[350px] w-full items-center justify-center flex">
@@ -237,7 +240,7 @@ export default function WorkshopPhotoGallery({
       <div className="flex w-full justify-center">
         <Link
           to="/builds"
-          className="px-6 py-3 rounded-full font-bold text-sm bg-[#00AEEF] text-[#070B14] hover:shadow-[0_0_25px_rgba(0,174,239,0.5)] transition-all duration-300 font-display"
+          className="px-6 py-3 rounded-full font-bold text-sm bg-[#0291FA] text-[#000614] hover:shadow-[0_0_25px_rgba(2,145,250,0.5)] transition-all duration-300 font-display"
         >
           View All Workshop Stories
         </Link>

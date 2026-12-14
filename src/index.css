@@ -1,8 +1,8 @@
 @import "tailwindcss";
 
 @theme {
-  --font-display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
-  --font-body: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Schibsted Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Schibsted Grotesk", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
 
   --color-void: #070b14;
@@ -13,6 +13,43 @@
   --color-accent: #00aeef;
   --color-accent-glow: #5cc8ff;
   --color-violet: #7b2cbf;
+
+  /* TechTitude brand */
+  --color-night: #000614;
+  --color-plum: #31216c;
+  --color-royal: #253995;
+  --color-brand: #0f59d2;
+  --color-azure: #0291fa;
+  --color-paper: #faf9f5;
+  --color-tile: #efeee8;
+  --color-ice: #e1e9ff;
+  --color-soft: #53566a;
+  --color-mist: #c5cdec;
+  --color-line: #e2e0d6;
+  --color-deep: #132a6b;
+}
+
+/* Academy home: cool blue-white surfaces */
+:root[data-theme="academy"] {
+  --color-paper: #f7f9fd;
+  --color-tile: #eaf0fb;
+  --color-line: #dde5f5;
+}
+
+/* Studio pages: the purple of the home page artwork (src/Reference/R-16.jpeg) */
+:root[data-theme="studio"] {
+  --color-brand: #6a1fb1;
+  --color-royal: #3e0b68;
+  --color-deep: #3e0b68;
+  --color-plum: #3e0b68;
+  --color-azure: #993bda;
+  --color-paper: #fbfcf7;
+  --color-tile: #f3edfa;
+  --color-ice: #ece2f9;
+  --color-line: #e8e0f2;
+}
+:root[data-theme="studio"] .hl {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 20' preserveAspectRatio='none'%3E%3Cpath d='M3 12C55 3 135 1 197 7M44 18C88 11 132 10 172 12' fill='none' stroke='%23993bda' stroke-width='3.4' stroke-linecap='round'/%3E%3C/svg%3E");
 }
 
 @layer base {
@@ -23,7 +60,7 @@
     scroll-behavior: smooth;
   }
   body {
-    background-color: var(--color-void);
+    background-color: var(--color-night);
     color: var(--color-ink);
     font-family: var(--font-body);
     -webkit-font-smoothing: antialiased;
@@ -36,6 +73,7 @@
     *::before,
     *::after {
       animation-duration: 0.01ms !important;
+      animation-delay: 0ms !important;
       animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
     }
@@ -45,13 +83,8 @@
     color: var(--color-void);
   }
   :focus-visible {
-    outline: 2px solid var(--color-accent-glow);
+    outline: 2px solid var(--color-azure);
     outline-offset: 3px;
-  }
-  @media (min-width: 768px) {
-    body, a, button, [role="button"] {
-      cursor: none !important;
-    }
   }
 }
 
@@ -78,6 +111,25 @@
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
+  }
+  /* Soft colour behind the Academy and Development pages. Fixed, so it stays in view while scrolling. */
+  .side-shade {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+  }
+  .side-shade-academy {
+    background:
+      radial-gradient(60% 70% at 100% 0%, rgb(40 130 235 / 0.24), transparent),
+      radial-gradient(55% 65% at 0% 100%, rgb(20 170 250 / 0.22), transparent),
+      radial-gradient(45% 55% at 0% 0%, rgb(15 89 210 / 0.1), transparent);
+  }
+  .side-shade-studio {
+    background:
+      radial-gradient(60% 70% at 100% 0%, rgb(153 59 218 / 0.2), transparent),
+      radial-gradient(55% 65% at 0% 100%, rgb(139 60 240 / 0.18), transparent),
+      radial-gradient(45% 55% at 0% 0%, rgb(106 31 177 / 0.1), transparent);
   }
   .trace-grid {
     background-image:
@@ -189,4 +241,154 @@
       var(--_g) 0 calc(-1*var(--_d) - var(--y));
     mask-repeat: no-repeat;
   }
+}
+/* ===== Site design system ===== */
+@layer components {
+  .wrap {
+    @apply mx-auto w-full max-w-7xl px-5 sm:px-8;
+  }
+  .card {
+    @apply rounded-3xl bg-tile text-night;
+  }
+  .card-lift {
+    @apply transition-transform duration-300 hover:-translate-y-1;
+  }
+  .field {
+    @apply mt-2 w-full rounded-xl border border-line bg-white px-4 py-3.5 text-base text-night placeholder:text-soft/60 outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/20;
+  }
+  .label {
+    @apply text-sm font-medium text-night;
+  }
+  /* Hand-drawn stroke under a word in a headline */
+  .hl {
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 20' preserveAspectRatio='none'%3E%3Cpath d='M3 12C55 3 135 1 197 7M44 18C88 11 132 10 172 12' fill='none' stroke='%230291fa' stroke-width='3.4' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat 0 100% / 100% 0.3em;
+    padding-bottom: 0.14em;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+  }
+  /* Corner cut out of a tile, holding a round arrow button. --notch = colour behind the tile. */
+  .notch {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    display: grid;
+    place-items: end;
+    width: 4.5rem;
+    height: 4.5rem;
+    border-top-left-radius: 1.5rem;
+    background: var(--notch, var(--color-paper));
+  }
+  .notch::before,
+  .notch::after {
+    content: "";
+    position: absolute;
+    width: 1.5rem;
+    height: 1.5rem;
+    background: radial-gradient(circle at 0 0, transparent 1.5rem, var(--notch, var(--color-paper)) calc(1.5rem + 0.5px));
+  }
+  .notch::before {
+    right: 0;
+    bottom: 100%;
+  }
+  .notch::after {
+    bottom: 0;
+    right: 100%;
+  }
+  /* Same cut-out, in the top-right corner */
+  .notch.notch-tr {
+    top: 0;
+    bottom: auto;
+    place-items: start end;
+    border-top-left-radius: 0;
+    border-bottom-left-radius: 1.5rem;
+  }
+  .notch.notch-tr::before,
+  .notch.notch-tr::after {
+    bottom: auto;
+    background: radial-gradient(circle at 0 100%, transparent 1.5rem, var(--notch, var(--color-paper)) calc(1.5rem + 0.5px));
+  }
+  .notch.notch-tr::before {
+    top: 100%;
+  }
+  .notch.notch-tr::after {
+    top: 0;
+  }
+  .rise {
+    animation: rise 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  .float {
+    animation: float 7s ease-in-out infinite;
+  }
+  .drift {
+    animation: drift 16s ease-in-out infinite alternate;
+  }
+}
+@keyframes rise {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes float {
+  50% { transform: translateY(-10px); }
+}
+@keyframes drift {
+  to { transform: translate3d(8%, 10%, 0) scale(1.15); }
+}
+@keyframes marquee {
+  to { transform: translateX(-50%); }
+}
+
+/* ===== Home gateway ===== */
+
+/* Slow push-in on the Academy photo */
+@keyframes gw-kenburns {
+  from { transform: scale(1.02) translate3d(0, 0, 0); }
+  to { transform: scale(1.1) translate3d(-1.2%, -1%, 0); }
+}
+
+/* The Development photo drifts the other way */
+@keyframes gw-kenburns-rev {
+  from { transform: scale(1.04) translate3d(1.2%, 0, 0); }
+  to { transform: scale(1.11) translate3d(-0.8%, -1%, 0); }
+}
+
+/* Cursor-lit grid (colour via --gc) */
+.gw-grid {
+  background-image:
+    linear-gradient(var(--gc) 1px, transparent 1px),
+    linear-gradient(90deg, var(--gc) 1px, transparent 1px);
+  background-size: 44px 44px;
+}
+
+/* Fine film grain over both stages */
+@keyframes gw-grain {
+  0% { transform: translate(0, 0); }
+  20% { transform: translate(-3%, 2%); }
+  40% { transform: translate(2%, -3%); }
+  60% { transform: translate(-2%, -1%); }
+  80% { transform: translate(3%, 3%); }
+  100% { transform: translate(0, 0); }
+}
+.gw-grain {
+  position: absolute;
+  inset: -20%;
+  pointer-events: none;
+  opacity: 0.09;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .6 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  animation: gw-grain 1.1s steps(1) infinite;
+}
+
+/* A single light travelling down the seam between the two sides */
+@keyframes gw-seam {
+  0% { transform: translateY(-30vh); opacity: 0; }
+  15%, 85% { opacity: 1; }
+  100% { transform: translateY(130vh); opacity: 0; }
+}
+.gw-seam-pulse { animation: gw-seam 6s ease-in-out infinite; will-change: transform; }
+
+/* Added while the tab is hidden so nothing keeps animating in the background. */
+.gw-paused, .gw-paused * { animation-play-state: paused !important; }
+
+/* Dashboard icons: a thicker line so they are easy to see. */
+.admin-root svg.lucide {
+  stroke-width: 2.25;
 }

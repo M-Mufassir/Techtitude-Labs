@@ -1,10 +1,10 @@
 import React from "react";
 import { motion } from "framer-motion";
-import { testimonials } from "../data/content";
+import { useTestimonials } from "../lib/api";
 
 export const TestimonialsColumn = (props: {
   className?: string;
-  testimonials: typeof testimonials;
+  testimonials: { text: string; image: string; name: string; role: string }[];
   duration?: number;
 }) => {
   return (
@@ -37,7 +37,7 @@ export const TestimonialsColumn = (props: {
                     />
                     <div className="flex flex-col">
                       <div className="font-bold tracking-tight leading-5 text-white font-display text-sm">{name}</div>
-                      <div className="leading-5 text-gray-500 tracking-tight text-xs font-mono mt-1 uppercase">{role}</div>
+                      <div className="leading-5 text-gray-400 tracking-tight text-xs font-mono mt-1 uppercase">{role}</div>
                     </div>
                   </div>
                 </div>
@@ -50,14 +50,13 @@ export const TestimonialsColumn = (props: {
   );
 };
 
-const firstColumn = testimonials.slice(0, 3);
-const secondColumn = testimonials.slice(3, 6);
-const thirdColumn = testimonials.slice(6, 9);
-
 export default function Testimonials() {
+  const testimonials = useTestimonials();
+  // Spread evenly over the three scrolling columns, however many are published.
+  const [firstColumn, secondColumn, thirdColumn] = [0, 1, 2].map((c) => testimonials.filter((_, i) => i % 3 === c));
   return (
-    <section className="relative w-full mt-24 mb-24">
-      <div className="container z-10 mx-auto px-6">
+    <section className="relative w-full mt-20 mb-8">
+      <div className="z-10 mx-auto">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -66,7 +65,7 @@ export default function Testimonials() {
           className="flex flex-col items-center justify-center max-w-[540px] mx-auto text-center"
         >
           <div className="flex justify-center">
-            <div className="border border-[#00AEEF]/30 bg-[#00AEEF]/10 text-[#00AEEF] py-1 px-4 rounded-full text-xs font-mono uppercase tracking-widest">Testimonials</div>
+            <div className="border border-[#0291FA]/30 bg-[#0291FA]/10 text-[#0291FA] py-1 px-4 rounded-full text-xs font-mono uppercase tracking-widest">Testimonials</div>
           </div>
 
           <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold font-display tracking-tighter mt-5 text-white">

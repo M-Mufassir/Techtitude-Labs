@@ -21,13 +21,13 @@ interface FileItemProps {
 
 const getFileIcon = (extension?: string) => {
   const iconMap: Record<string, { color: string; icon: string }> = {
-    tsx: { color: "text-[#00AEEF]", icon: "⚛" },
-    ts: { color: "text-[#00AEEF]", icon: "◆" },
-    jsx: { color: "text-[#00AEEF]", icon: "⚛" },
+    tsx: { color: "text-[#0291FA]", icon: "⚛" },
+    ts: { color: "text-[#0291FA]", icon: "◆" },
+    jsx: { color: "text-[#0291FA]", icon: "⚛" },
     js: { color: "text-[#eab308]", icon: "◆" },
     css: { color: "text-[#a855f7]", icon: "◈" },
     json: { color: "text-[#10b981]", icon: "{}" },
-    md: { color: "text-[#00AEEF]", icon: "◈" },
+    md: { color: "text-[#0291FA]", icon: "◈" },
     svg: { color: "text-[#f97316]", icon: "◐" },
     png: { color: "text-[#3b82f6]", icon: "◑" },
     default: { color: "text-white/60", icon: "◇" },
@@ -59,7 +59,7 @@ function FileItem({ node, depth, isLast, parentPath }: FileItemProps) {
         {/* Tree lines */}
         {depth > 0 && (
           <div className="absolute left-0 top-0 bottom-0 flex" style={{ left: `${(depth - 1) * 16 + 16}px` }}>
-            <div className={cn("w-px transition-colors duration-200", isHovered ? "bg-[#00AEEF]/40" : "bg-white/10")} />
+            <div className={cn("w-px transition-colors duration-200", isHovered ? "bg-[#0291FA]/40" : "bg-white/10")} />
           </div>
         )}
 
@@ -76,7 +76,7 @@ function FileItem({ node, depth, isLast, parentPath }: FileItemProps) {
               height="8"
               viewBox="0 0 6 8"
               fill="none"
-              className={cn("transition-colors duration-200", isHovered ? "text-[#00AEEF]" : "text-white/40")}
+              className={cn("transition-colors duration-200", isHovered ? "text-[#0291FA]" : "text-white/40")}
             >
               <path
                 d="M1 1L5 4L1 7"
@@ -97,7 +97,7 @@ function FileItem({ node, depth, isLast, parentPath }: FileItemProps) {
             "flex items-center justify-center w-5 h-5 rounded transition-all duration-200",
             isFolder
               ? isHovered
-                ? "text-[#00AEEF] scale-110"
+                ? "text-[#0291FA] scale-110"
                 : "text-white/60"
               : isHovered
                 ? cn(fileIcon.color, "scale-110")
@@ -135,7 +135,7 @@ function FileItem({ node, depth, isLast, parentPath }: FileItemProps) {
         {/* Hover indicator */}
         <div
           className={cn(
-            "absolute right-2 w-1.5 h-1.5 rounded-full bg-[#00AEEF] transition-all duration-200",
+            "absolute right-2 w-1.5 h-1.5 rounded-full bg-[#0291FA] transition-all duration-200",
             isHovered ? "opacity-100 scale-100" : "opacity-0 scale-0",
           )}
         />

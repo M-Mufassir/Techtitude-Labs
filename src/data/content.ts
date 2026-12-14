@@ -62,6 +62,31 @@ export const courseTracks = [
   },
 ];
 
+// Opening experience (/gateway): welcome screen and the two choices.
+export const gatewayContent = {
+  welcome: "Welcome to",
+  brand: "TechTitude Labs",
+  line: "One platform. Two possibilities.",
+  highlight: "Two",
+  prompt: "Choose your experience.",
+  academy: {
+    title: "Academy",
+    tagline: "Learn. Grow. Excel.",
+    description: "Explore courses, develop new skills, and build your future.",
+    welcome: "Welcome to the Academy",
+    note: "Your courses, workshops and student projects are just ahead.",
+    cta: "Explore Academy",
+  },
+  dev: {
+    title: "Development",
+    tagline: "Build. Innovate. Scale.",
+    description: "Create powerful solutions and grow your ideas.",
+    welcome: "Welcome to Development",
+    note: "Our services, portfolio and process are just ahead.",
+    cta: "Explore Development",
+  },
+};
+
 export const splitGatewayContent = {
   marqueeSnippets: [
     "import { deploy } from '@server/core'; await deploy({ environment: 'production', region: 'us-east-1' }); // SUCCESS",
@@ -91,11 +116,13 @@ export const splitGatewayContent = {
     academy: {
       subtitle: "Learn • Build • Grow",
       title: "ACADEMY",
+      tagline: "Courses · Workshops · Student projects",
       cta: "Enter Academy",
     },
     dev: {
       subtitle: "Design • Develop • Innovate",
       title: "DEVELOPMENT",
+      tagline: "Web · AI · Robotics · Automation",
       cta: "Enter Development",
     }
   }
@@ -141,7 +168,7 @@ export const teamMembersContent = [
   {
     id: '1',
     name: 'Bashith Ahamed',
-    role: 'Founder',
+    role: 'Founder & CEO',
     qualification: 'BSc (Hons) in Computer Science',
     social: { linkedin: 'https://www.linkedin.com/in/basith-ahamad-872195413/' },
   },
@@ -155,169 +182,129 @@ export const teamMembersContent = [
   {
     id: '3',
     name: 'Ahamed Ishrath',
-    role: 'CEO',
+    role: 'Co-Founder',
     qualification: 'BSc Physical Science (Spcl) Computer Science',
     social: { linkedin: 'https://www.linkedin.com/in/ahamed-ishrath-471b7a383?utm_source=share_via&utm_content=profile&utm_medium=member_android' },
   },
   {
     id: '4',
     name: 'Mohamed Musharraf',
-    role: 'CTO',
+    role: 'Co-Founder',
     qualification: 'BSc in Data Science (UG)',
-    social: { linkedin: '#' },
-  },
-  {
-    id: '5',
-    name: 'Muhammed Nashan',
-    role: 'Software Engineer',
-    qualification: 'BSc (Hons) in Computer Science',
-    social: { linkedin: 'https://www.linkedin.com/in/muhammed-nashan' },
+    social: { linkedin: 'https://www.linkedin.com/in/mohamed-musharraf-b7709a421' },
   },
 ];
 
 export const projects = [
   {
-    id: "project-hardware",
-    client: "Industrial Catalog",
-    title: "Hardware Website",
-    description: "A robust digital presence for hardware components and industrial supplies, making it easy for customers to browse extensive catalogs and request quotes.",
-    metrics: [
-      { label: "Catalog Size", value: "Massive" },
-      { label: "Type", value: "Showcase" },
-      { label: "Industry", value: "Hardware" }
-    ],
-    stack: ["Web", "Showcase", "B2B"],
-    category: "Industrial",
+    id: "doormen-realty",
+    client: "Real estate agency",
+    title: "Doormen Realty",
+    description: "A real estate agency website where visitors can browse properties by category and schedule a consultation.",
+    metrics: [{ label: "Location", value: "Buffalo, NY" }, { label: "Type", value: "Business website" }],
+    stack: ["Property listings", "Consultation form", "Blog"],
+    category: "Real Estate",
+    url: "https://doormenrealty.com/",
+    images: ["/work/doormen-realty.webp"],
   },
   {
-    id: "project-detectx",
-    client: "Plant Disease AI",
-    title: "DetectX Web App",
-    description: "An AI-powered web application that identifies plant diseases from images of leaves. Uses a MobileNetV2 neural network trained on 38 classes to instantly diagnose crop health and provide treatments.",
-    metrics: [
-      { label: "Accuracy", value: "High" },
-      { label: "Type", value: "Web App" },
-      { label: "Industry", value: "Agriculture" }
-    ],
-    stack: ["Flask", "Keras", "Tailwind CSS"],
-    category: "AI / Agritech",
+    id: "kd-nursery",
+    client: "Plant nursery",
+    title: "KD Nursery",
+    description: "A website for a plant nursery and garden center, presenting its landscape supplies and product categories.",
+    metrics: [{ label: "Location", value: "Buffalo, NY" }, { label: "Type", value: "Business website" }],
+    stack: ["Product categories", "Contact form", "Blog"],
+    category: "Landscaping & Garden",
+    url: "https://kdnursery.com/",
+    images: ["/work/kd-nursery.webp"],
   },
   {
-  id: "project-saththar-feeds",
-  client: "Saththar Feeds",
-  title: "Saththar Feeds Billing System",
-  description: "A comprehensive billing and inventory management web application for pet feed businesses. Features customer and admin portals, PDF invoice generation, inventory management, and an AI-powered product recommendation system that suggests the most suitable pet feed based on the pet's age.",
-  metrics: [
-    { label: "Platform", value: "Web App" },
-    { label: "AI Feature", value: "Feed Advisor" },
-    { label: "Industry", value: "Retail" }
-  ],
-  stack: [
-    "PHP",
-    "MySQL",
-    "JavaScript",
-    "HTML5",
-    "CSS3",
-    "FPDF",
-    "Python",
-    "Scikit-learn"
-  ],
-  category: "Retail Management / AI",
-},
-    {
-  id: "project-herit-edge",
-  client: "E-Commerce",
-  title: "HERIT EDGE",
-  description: "An AI-powered e-commerce platform dedicated to Sri Lankan handmade products, enabling artisans to showcase and sell clay pottery, wood carvings, antiques, and other handicrafts. Features multilingual support, AI image-based product search, a customer chatbot, and a comprehensive seller dashboard.",
-  metrics: [
-    { label: "Platform", value: "E-Commerce" },
-    { label: "AI Features", value: "Image Search" },
-    { label: "Industry", value: "Handicrafts" }
-  ],
-  stack: [
-    "HTML",
-    "CSS",
-    "JavaScript",
-    "PHP",
-    "MySQL",
-    "Python",
-    "FastAPI",
-    "TensorFlow",
-    "Uvicorn"
-  ],
-  category: "AI / E-Commerce",
-},
-{
-  id: "valdore-estates",
-  client: "Valdore Estates",
-  title: "Real Estate Property Platform",
-  description: "A modern frontend real estate platform that allows users to explore property listings, view detailed information, and connect with brokers. Built with a responsive design, smooth animations, and an intuitive browsing experience for discovering residential and commercial properties.",
-  metrics: [
-    { label: "Platform", value: "Web App" },
-    { label: "Type", value: "Frontend Website" },
-    { label: "Industry", value: "Real Estate" }
-  ],
-  stack: [
-    "React 19",
-    "Vite",
-    "Tailwind CSS",
-    "React Router",
-    "Framer Motion",
-    "Lucide React"
-  ],
-  category: "Real Estate / Frontend Development",
-},
-  {
-    id: "project-restaurant",
-    client: "Restaurant Platform",
-    title: "Restaurant Website",
-    description: "An elegant, highly responsive platform tailored for restaurants to showcase their menus, facilitate online orders, and manage table reservations effortlessly.",
-    metrics: [
-      { label: "Responsive", value: "100%" },
-      { label: "Type", value: "Web App" },
-      { label: "Focus", value: "Hospitality" }
-    ],
-    stack: ["Web", "Responsive", "UI/UX"],
-    category: "Hospitality",
+    id: "fence-ontario",
+    client: "Fence and deck company",
+    title: "Fence Ontario",
+    description: "A website for a fence, deck and railing company, with its services and a free estimate request.",
+    metrics: [{ label: "Location", value: "Ontario, NY" }, { label: "Type", value: "Business website" }],
+    stack: ["Services", "Estimate form", "Blog"],
+    category: "Fencing & Decking",
+    url: "https://fenceontario.com/",
+    images: ["/work/fence-ontario.webp"],
   },
   {
-    id: "project-jewellery",
-    client: "E-Commerce",
-    title: "Jewellery Website",
-    description: "A premium online store designed for luxury jewellery brands, featuring high-quality product galleries, immersive shopping experiences, and secure checkout.",
-    metrics: [
-      { label: "Conversion", value: "High" },
-      { label: "Type", value: "E-Commerce" },
-      { label: "Quality", value: "Premium" }
-    ],
-    stack: ["E-Commerce", "Web", "Design"],
-    category: "Luxury Retail",
+    id: "kd-tool-rental",
+    client: "Tool rental business",
+    title: "KD Tool Rental",
+    description: "A tool and equipment rental website where customers can view machines and request a rental quote.",
+    metrics: [{ label: "Location", value: "Clarence Center, NY" }, { label: "Type", value: "Business website" }],
+    stack: ["Equipment catalog", "Rental quote form", "FAQs"],
+    category: "Equipment Rental",
+    url: "https://kdtoolrental.com/",
+    images: ["/work/kd-tool-rental.webp"],
   },
   {
-    id: "project-booking",
-    client: "Booking Engine",
-    title: "Booking System",
-    description: "An online scalable web application for managing bookings. Fully mobile responsive and engineered to handle high traffic and complex scheduling logic.",
-    metrics: [
-      { label: "Platform", value: "Web App" },
-      { label: "Responsive", value: "Mobile" },
-      { label: "Availability", value: "24/7" }
-    ],
-    stack: ["Web App", "Scalable", "Responsive"],
-    category: "Services",
+    id: "prime-landscapers",
+    client: "Landscaping company",
+    title: "Prime Landscapers",
+    description: "A website for a landscaping and tree service company, with its services, gallery and free consultation form.",
+    metrics: [{ label: "Location", value: "Buffalo, NY" }, { label: "Type", value: "Business website" }],
+    stack: ["Services", "Gallery", "Consultation form"],
+    category: "Landscaping",
+    url: "https://primelandscapers.com/",
+    images: ["/work/prime-landscapers.webp"],
   },
-    {
-    id: "project-pos",
-    client: "POS System",
-    title: "Desktop Application",
-    description: "A highly scalable and modern Point of Sale system built for all kinds of businesses. Perfect for groceries, phone shops, wholesale shops, and supermarkets.",
-    metrics: [
-      { label: "Scalability", value: "High" },
-      { label: "Type", value: "Desktop" },
-      { label: "Business", value: "All" }
-    ],
-    stack: ["Modern", "Scalable", "Desktop"],
-    category: "Retail Tech",
+  {
+    id: "boston-tree-services",
+    client: "Tree care company",
+    title: "Boston Tree Services",
+    description: "A tree service website with emergency call options, service areas and a free estimate form.",
+    metrics: [{ label: "Location", value: "Boston, NY" }, { label: "Type", value: "Business website" }],
+    stack: ["Service areas", "Estimate form", "Blog"],
+    category: "Tree Services",
+    url: "https://bostonnytreeservice.com/",
+    images: ["/work/boston-tree-services.webp"],
+  },
+  {
+    id: "buffalo-tree-team",
+    client: "Tree care company",
+    title: "The Buffalo Tree Team",
+    description: "A tree care company website covering Western New York, with its services, gallery and estimate booking.",
+    metrics: [{ label: "Location", value: "Buffalo, NY" }, { label: "Type", value: "Business website" }],
+    stack: ["Service areas", "Gallery", "Estimate form"],
+    category: "Tree Services",
+    url: "https://buffalotreeteam.com/",
+    images: ["/work/buffalo-tree-team.webp"],
+  },
+  {
+    id: "rochester-fencing",
+    client: "Fencing contractor",
+    title: "Rochester Fencing",
+    description: "A website for a fencing contractor, showing its fence types, services and contact form.",
+    metrics: [{ label: "Location", value: "Rochester, NY" }, { label: "Type", value: "Business website" }],
+    stack: ["Fence catalog", "Contact form", "Blog"],
+    category: "Fencing",
+    url: "https://rochesterfencing.com/",
+    images: ["/work/rochester-fencing.webp"],
+  },
+  {
+    id: "stump-busters",
+    client: "Stump grinding company",
+    title: "Stump Busters",
+    description: "A stump grinding and removal website with emergency call options, service areas and customer reviews.",
+    metrics: [{ label: "Location", value: "West Charlton, NY" }, { label: "Type", value: "Business website" }],
+    stack: ["Service areas", "Estimate form", "Reviews"],
+    category: "Tree Services",
+    url: "https://stumpgrindingalbanyny.com/",
+    images: ["/work/stump-busters.webp"],
+  },
+  {
+    id: "tree-services-buffalo",
+    client: "Tree care company",
+    title: "Tree Services Buffalo",
+    description: "A local tree service website with its services, reasons to choose the team and a quote request form.",
+    metrics: [{ label: "Location", value: "Buffalo, NY" }, { label: "Type", value: "Business website" }],
+    stack: ["Services", "Quote form", "Blog"],
+    category: "Tree Services",
+    url: "https://treeservicesbuffalony.com/",
+    images: ["/work/tree-services-buffalo.webp"],
   },
 ];
 
@@ -408,6 +395,10 @@ export interface Project {
   metrics: ProjectMetric[];
   stack: string[];
   category: string;
+  /** The live website. */
+  url?: string;
+  /** Screenshot URLs uploaded in the dashboard; empty means the built-in screenshots are used. */
+  images?: string[];
 }
 
 // ============================================================
@@ -465,21 +456,18 @@ export interface NavLink {
 
 export const navigation: { academy: NavLink[]; studio: NavLink[]; footer: NavLink[] } = {
   academy: [
-    { label: "About", path: "/about" },
     { label: "Courses", path: "/courses" },
     { label: "Workshops", path: "/workshops" },
     { label: "Gallery", path: "/builds" },
     { label: "Contact", path: "/contact" },
   ],
   studio: [
-    { label: "About", path: "/about" },
     { label: "Services", path: "/services" },
     { label: "Portfolio", path: "/portfolio" },
     { label: "Process", path: "/process" },
     { label: "Contact", path: "/contact" },
   ],
   footer: [
-    { label: "About", path: "/about" },
     { label: "Services", path: "/services" },
     { label: "Courses", path: "/courses" },
     { label: "Contact", path: "/contact" },
@@ -531,6 +519,8 @@ export const contactStudioTimelines = [
   { value: "3-6 Months", label: "3-6 Months" },
   { value: "6+ Months", label: "6+ Months" },
 ];
+
+export const contactStudioBudgets = ["Under LKR 50,000", "LKR 50,000 - 100,000", "LKR 100,000 - 150,000", "LKR 150,000+", "Not sure yet"];
 
 export const contactStudioStacks = ["Web App", "Final Year Projects", "E-Commerce", "AI/ML Integration", "Automation/n8n", "UI/UX Redesign", "Wordpress Sites", "Other"];
 
@@ -672,26 +662,39 @@ export const processSteps: ProcessStep[] = [
 
 export const studioCapabilities = [
   {
-    title: "Software Engineering",
-    desc: "Building scalable, secure, and maintainable software solutions tailored for modern businesses and enterprise applications.",
+    title: "Full-Stack Development",
+    desc: "Scalable web, mobile, and cloud apps built with modern tech.",
     icon: "Code2",
   },
   {
-    title: "Mobile App Development",
-    desc: "Creating fast, responsive, and intuitive mobile applications for Android, iOS, and cross-platform environments.",
-    icon: "Smartphone",
+    title: "Dedicated Dev Teams",
+    desc: "Extend your engineering team with vetted senior developers.",
+    icon: "CloudCog",
   },
   {
-    title: "AI & Machine Learning",
-    desc: "Developing intelligent AI solutions, predictive models, and data-driven systems that automate complex processes.",
-    icon: "BrainCircuit",
-  },
-  {
-    title: "Embedded & Robotics",
-    desc: "Designing embedded systems, IoT devices, and robotic solutions with reliable hardware and intelligent software integration.",
-    icon: "Bot",
+    title: "UI/UX & Architecture",
+    desc: "Robust system design, clean code, and intuitive user experiences.",
+    icon: "Target",
   },
 ];
+
+/* Figures and reviews copied from the design mockup (src/Reference/R-16.jpeg).
+   They are placeholders, not real results: replace them before the site goes live. */
+export const studioMockup = {
+  completedProjects: "120+",
+  engineers: "250+",
+  why: [
+    { value: "150k+", label: "Hours Coded" },
+    { value: "200+", label: "Apps Launched Worldwide" },
+    { value: "98%", label: "Client Retention Rate" },
+  ],
+  reviews: [
+    { name: "James Hown", role: "CTO, Fintech Startup", rating: 5, text: "Fast delivery, clean code, saved months of dev time." },
+    { name: "Wade Warren", role: "Product Director, NY", rating: 5, text: "The developers became an extension of our team. Highly scalable." },
+    { name: "Jenny Wilson", role: "Founder, SaaS Platform", rating: 5, text: "Flawless UI/UX and robust architecture. Our users love it." },
+  ],
+  posts: ["How we scaled a SaaS platform to 1M users", "The 2026 Guide to Cloud-Native Architecture", "Agile practices that cut development time by 40%"],
+};
 
 export const studioShowcaseTags = [
   "Robotics",
@@ -706,6 +709,155 @@ export const studioShowcaseTags = [
 // ============================================================
 // SERVICES PAGE
 // ============================================================
+
+/* Wording of the Services page, copied from its design mockup.
+   The figures (99.9% SLA, 120+ launches and so on) are placeholders: confirm them before the site goes live. */
+export const servicesPage = {
+  hero: {
+    title: "Software Engineering Services Tailored to Scale",
+    lead: "From initial MVP architecture to enterprise-grade system scaling, our vetted engineering teams design, build, and maintain mission-critical software.",
+    primaryCta: "Schedule a Consultation",
+    secondaryCta: "View Case Studies",
+    stats: [
+      { value: "6", label: "Core Capabilities" },
+      { value: "End-to-End", label: "Delivery" },
+      { value: "99.9%", label: "Production SLA" },
+    ],
+  },
+  why: [
+    { value: "120+", label: "Successful Launches" },
+    { value: "150k+", label: "Hours Coded" },
+    { value: "98%", label: "Client Retention Rate" },
+    { value: "14-Day", prefix: "Average", label: "Team Kickoff" },
+  ],
+  banner: {
+    title: "Let\u2019s Build Your Next Digital Product",
+    text: "Ready to discuss your software project? Schedule a discovery call with our tech leads.",
+  },
+};
+
+/* Wording of the Our Stack page, copied from its design mockup.
+   The figures (99.9% uptime, 4.9/5 rating and so on) are placeholders: confirm them before the site goes live. */
+export const stackPage = {
+  hero: {
+    title: "Modern Technologies We Master & Scale",
+    lead: "We craft high-performance digital products using vetted, cutting-edge technologies. Scalable, secure, and production-ready architectures.",
+    primaryCta: "Start a Project",
+    secondaryCta: "View Case Studies",
+    stats: [
+      { value: "25+", label: "Core Tools" },
+      { value: "99.9%", label: "Uptime SLA" },
+      { value: "100%", label: "Cloud Native" },
+    ],
+    rating: { value: "4.9/5", label: "Partner Rating" },
+  },
+  why: [
+    { value: "150k+", label: "Hours Coded" },
+    { value: "200+", label: "Production Deployments" },
+    { value: "98%", label: "Client Retention" },
+    { value: "14-Day", prefix: "Average", label: "Team Kickoff" },
+  ],
+};
+
+export const stackTools = [
+  { group: "Frontend & Web UI", name: "React", desc: "Dynamic UI & SPAs" },
+  { group: "Frontend & Web UI", name: "Next.js", desc: "SSR & Static Web" },
+  { group: "Frontend & Web UI", name: "TypeScript", desc: "Type-Safe Scale" },
+  { group: "Frontend & Web UI", name: "Tailwind CSS", desc: "Rapid Responsive Styling" },
+  { group: "Frontend & Web UI", name: "Vue.js", desc: "Progressive Web Apps" },
+  { group: "Backend & Core APIs", name: "Node.js", desc: "Scalable Event-Driven APIs" },
+  { group: "Backend & Core APIs", name: "Python", desc: "FastAPI & Data Engineering" },
+  { group: "Backend & Core APIs", name: "Go (Golang)", desc: "High-Concurrency Services" },
+  { group: "Backend & Core APIs", name: "GraphQL", desc: "Flexible Unified API Layer" },
+  { group: "Cloud, DevOps & Databases", name: "AWS", desc: "Global Cloud Infrastructure" },
+  { group: "Cloud, DevOps & Databases", name: "Docker & Kubernetes", desc: "Container Orchestration" },
+  { group: "Cloud, DevOps & Databases", name: "PostgreSQL", desc: "Relational Data Integrity" },
+  { group: "Cloud, DevOps & Databases", name: "Redis", desc: "Caching & Pub-Sub" },
+  { group: "Cloud, DevOps & Databases", name: "Flutter & Mobile", desc: "Cross-Platform Apps" },
+];
+
+/* Wording of the Case Studies page, from its design mockup. The figures, rating and quote are
+   placeholders, not real results: replace them before the site goes live. The projects are the real ones. */
+export const caseStudiesPage = {
+  hero: {
+    title: "Real Work, Measurable Impact",
+    lead: "Explore how we help global startups and enterprises build, scale, and launch mission-critical digital products.",
+    stats: [
+      { value: "120+", label: "Completed Projects" },
+      { value: "98%", label: "Client Retention" },
+      { value: "40%", prefix: "Average", label: "Delivery Speedup" },
+    ],
+    rating: { value: "4.9/5", label: "Partner Rating" },
+  },
+  quote: {
+    text: "TechTitude Labs didn\u2019t just write code\u2014they became true technical partners. They scaled our platform from MVP to enterprise grade within months.",
+    name: "Wade Warren",
+    role: "VP of Engineering, FinTech Corp",
+    rating: 5,
+  },
+  banner: {
+    title: "Let\u2019s Build Your Next Success Story",
+    text: "Have a project in mind? Let\u2019s discuss your software roadmap and requirements.",
+  },
+};
+
+/* Wording of the Development Studio About page, from its design mockup. The founding year and figures
+   are placeholders, not checked facts: correct them before the site goes live. The team is the real one. */
+export const studioAboutPage = {
+  hero: {
+    title: "Engineering the Future Together",
+    lead: "We are a global team of developers, designers, and problem solvers dedicated to helping ambitious companies build, launch, and scale world-class software.",
+    primaryCta: "Meet Our Team",
+    secondaryCta: "Explore Careers",
+    stats: [
+      { value: "2017", label: "Founded" },
+      { value: "250+", label: "Engineers" },
+      { value: "120+", label: "Clients Globally" },
+    ],
+    rating: { value: "4.9/5", label: "Client Satisfaction" },
+  },
+  numbers: [
+    { value: "7+ Years", label: "of Growth & Innovation" },
+    { value: "250+", label: "Vetted Engineers & Specialists" },
+    { value: "120+", label: "Successful Products Launched" },
+    { value: "98%", label: "Client Retention Rate" },
+  ],
+  culture: ["Work with the Best", "Remote-First, Global Reach", "Continuous Learning"],
+  banner: {
+    title: "Let\u2019s Build Something Great Together",
+    text: "Looking for an experienced software engineering partner? Let\u2019s discuss your vision.",
+  },
+};
+
+export const studioFaqs = [
+  { title: "How do I start a project with you?", content: "Send the form on this page with \u201cNew Project\u201d selected, with your budget and timeline. You can also message us on WhatsApp." },
+  { title: "What happens after I send the form?", content: "We get back to you to talk through what you need. The first step is discovery: we agree on your goals, then draft the technical scope, timeline and budget." },
+  { title: "Will I see progress before launch?", content: "Yes. We build in short cycles, with working versions you can see and test along the way." },
+  { title: "Do you support the product after launch?", content: "Yes. Every launch comes with handoff documentation and a defined support window, so early issues get caught and fixed fast." },
+  { title: "What if I don\u2019t know which technology I need?", content: "That is fine. Describe the problem you want to solve and we will recommend an approach." },
+];
+
+export const studioValues = [
+  { title: "Engineering Excellence", desc: "We hold ourselves to the highest standards of clean code, security, and scalable architecture." },
+  { title: "Transparent Partnership", desc: "We work as an extension of your team with open communication, agile feedback, and zero guesswork." },
+  { title: "Continuous Innovation", desc: "We embrace emerging technologies and modern frameworks to keep your product ahead of the curve." },
+];
+
+export const servicesBuildCards = [
+  { title: "Full-Stack Web Development", icon: "Code2", desc: "Scalable web applications, responsive platforms, and custom SaaS products built with React, Node.js, and cloud native architectures." },
+  { title: "Mobile App Engineering", icon: "Smartphone", desc: "High-performance native and cross-platform iOS and Android mobile apps designed for seamless user engagement." },
+  { title: "Cloud Architecture & DevOps", icon: "CloudCog", desc: "Automated CI/CD pipelines, AWS/GCP cloud infrastructure, containerization, and zero-downtime scaling." },
+  { title: "UI/UX & Product Design", icon: "Laptop", desc: "Intuitive user research, prototyping, and end-to-end user experience design mapped to business goals." },
+  { title: "Dedicated Dev Teams", icon: "Network", desc: "Agile team extension with vetted senior engineers, product managers, and QA specialists integrated into your workflow." },
+  { title: "AI & Data Engineering", icon: "BrainCircuit", desc: "Intelligent automation, machine learning models, custom analytics pipelines, and data platform integration." },
+];
+
+export const servicesSteps = [
+  { title: "Discovery & Architecture", desc: "Scoping, tech stack selection, wireframing." },
+  { title: "Agile Sprints", desc: "Iterative development, continuous testing, transparent demos." },
+  { title: "QA & Deployment", desc: "Rigorous code audits, automated testing, secure cloud deployment." },
+  { title: "Scale & Support", desc: "24/7 monitoring, performance tuning, ongoing feature iteration." },
+];
 
 export const servicesCapabilityCards = [
   {
@@ -835,8 +987,8 @@ export const coursesEcosystemCards = [
 
 export const coursesCareerSteps = [
   { step: "01", title: "Foundational Deep-Dive", desc: "Mastering the Theory that align with the practical knowledge." },
-  { step: "02", title: "Successfully Complete A/L and O/L", desc: "with the hand-on practicals, and gained Knowledge, complete the milestone." },
-  { step: "03", title: "Career Development Bootcamps", desc: "Get into the real world with the knowledge of Software Engineering fondations and real world experience." },
+  { step: "02", title: "Successfully Complete A/L and O/L", desc: "Complete the milestone with hands-on practicals and the knowledge you have gained." },
+  { step: "03", title: "Career Development Bootcamps", desc: "Get into the real world with the knowledge of Software Engineering foundations and real world experience." },
 ];
 
 export const coursesMasterclasses = [
@@ -872,55 +1024,59 @@ export const coursesEnrollTracks = [
 export const workshops = [
   {
     id: "ws-001",
-    title: "Grade 10 & 11 O/L ICT - Number Systems and Logic Gates",
-    description: "Master number base conversions, binary arithmetic, and logic gate truth tables. Gain a solid foundation in the core mathematics of computer systems.",
-    date: "Aug 16, 2026",
+    title: "Robotics Workshop for School Students",
+    description: "Teaching innovation, teamwork and critical thinking through interactive robotics education.",
+    date: "",
     time: "9:00 AM - 12:00 PM",
-    location: "Thihariya",
+    location: "MH School of Excellence, Thihariya",
     instructor: "Instructor - Mohamed Mufassir",
-    capacity: "50 Seats",
+    capacity: "",
     status: "Registration Open",
-    tag: "Gates, Number Systems",
-    registrationLink: "https://docs.google.com/forms/d/e/1FAIpQLSdtE-77fJvJgXvpqlGUBR8fN5MXXocLH5DgzNwfcZMn6MHYJw/viewform?usp=dialog",
-  },
-  {
-    id: "ws-003",
-    title: "Grade 10 & 11 O/L ICT - Microsoft Tools",
-    description: "Learn essential productivity tools. Master Microsoft Word formatting, Excel formulas, and PowerPoint presentations for academic and professional success.",
-    date: "Aug 23, 2026",
-    time: "9:00 AM - 12:00 PM",
-    location: "Thihariya",
-    instructor: "Instructor - Ahamed Ishrath",
-    capacity: "50 Seats",
-    status: "Registration Open",
-    tag: "Excel",
-    registrationLink: "YOUR_GOOGLE_FORM_URL_HERE",
+    tag: "Robotics, IoT, Arduino",
+    registrationLink: "https://wa.me/94740747677",
+    posterUrl: "/posters/robotics-workshop.webp",
   },
   {
     id: "ws-002",
-    title: "Grade 10 & 11 O/L ICT - HTML Fundamentals ",
-    description: "Join our ICT workshop and learn HTML fundamentals through practical sessions. Build your first webpage, understand web structures, and develop essential skills for your O/L ICT journey.",
-    date: "Aug 30, 2026",
+    title: "Digital Skill Workshop for University Selected Students",
+    description: "Practical tools and skills for your assignments, presentations, research, networking and academic life.",
+    date: "",
     time: "9:00 AM - 12:00 PM",
-    location: "Thihariya",
-    instructor: "Instructor - Mohamed Musharraf",
-    capacity: "50 Seats",
+    location: "MH School of Excellence, Thihariya",
+    instructor: "Instructor - Mohamed Mufassir",
+    capacity: "",
     status: "Registration Open",
-    tag: "HTML",
-    registrationLink: "YOUR_GOOGLE_FORM_URL_HERE",
+    tag: "Word, PowerPoint, Excel, LinkedIn, AI Tools",
+    registrationLink: "https://wa.me/94740747677",
+    posterUrl: "/posters/digital-skills-workshop.webp",
+  },
+  {
+    id: "ws-003",
+    title: "GCE O/L ICT Free Live Workshop",
+    description: "For Grade 10 and 11, in English and Tamil medium. Number systems and logic gates.",
+    date: "Aug 16, 2026",
+    time: "9:00 AM - 12:00 PM",
+    location: "MH School of Excellence, Thihariya",
+    instructor: "Instructor - Mohamed Mufassir",
+    capacity: "",
+    status: "Registration Open",
+    tag: "Free, Number Systems, Logic Gates",
+    registrationLink: "https://docs.google.com/forms/d/e/1FAIpQLSdtE-77fJvJgXvpqlGUBR8fN5MXXocLH5DgzNwfcZMn6MHYJw/viewform?usp=dialog",
+    posterUrl: "/posters/ict-ol-live-workshop.webp",
   },
   {
     id: "ws-004",
-    title: "Grade 10 & 11 O/L ICT - Programming Fundamentals",
-    description: "Understand pseudocode, flowcharts, and basic programming logic. Learn how to design algorithms and solve problems programmatically.",
-    date: "Sep 06, 2026",
+    title: "Workshop on Number Systems & Logic Gates",
+    description: "Number systems, binary operations, logic gates, truth tables, a practical session and past paper questions.",
+    date: "Aug 16, 2026",
     time: "9:00 AM - 12:00 PM",
-    location: "Thihariya",
+    location: "MH School of Excellence, Thihariya (Crystal Hall)",
     instructor: "Instructor - Mohamed Mufassir",
-    capacity: "50 Seats",
+    capacity: "",
     status: "Registration Open",
-    tag: "Pseudo Code",
-    registrationLink: "YOUR_GOOGLE_FORM_URL_HERE",
+    tag: "Free, Grade 10 & 11",
+    registrationLink: "https://docs.google.com/forms/d/e/1FAIpQLSdtE-77fJvJgXvpqlGUBR8fN5MXXocLH5DgzNwfcZMn6MHYJw/viewform?usp=dialog",
+    posterUrl: "/posters/number-systems-logic-gates.webp",
   },
 ];
 
@@ -976,3 +1132,54 @@ export const studentShowcaseProjects = [
     bg: "bg-gradient-to-br from-[#00AEEF]/10 to-[#070B14]",
   },
 ];
+
+// ============================================================
+// ADMIN-EDITABLE SECTION DEFAULTS
+// These mirror the copy that used to be written directly in the page components.
+// The dashboard starts from them, and pages fall back to them if nothing is saved in the database.
+// ============================================================
+
+export const academyHero = {
+  badge: "The Academy Division",
+  titleLine1: "Engineering the",
+  titleHighlight: "Next Generation.",
+  subtitle: "We don't just teach theory. We build full-stack developers, AI engineers, and product designers through rigorous, project-based curriculums.",
+  primaryCta: "Explore Curriculums",
+  secondaryCta: "Class Gallery",
+};
+
+export const studioHero = {
+  badge: "Top Rated Dev Agency",
+  titleLine1: "Keep Your Software on",
+  titleHighlight: "Track to Scale",
+  subtitle: "When businesses and startups have access to senior developers and agile teams, they have the freedom to innovate and scale without delays.",
+  primaryCta: "Get Started",
+  secondaryCta: "View Case Studies",
+};
+
+// Text for the class-gallery sessions (the Class Gallery page and the Academy home preview).
+// Photos and posters are uploaded in the dashboard; empty means the built-in images are used.
+export const workshopGallerySessions = [
+  {
+    id: "ws-001",
+    tag: "Grade 10 & 11 — O/L ICT",
+    title: "Number Systems & Logic Gates",
+    date: "16 Aug 2026  ·  09:00 AM – 12:00 PM",
+    location: "MH School of Excellence, Thihariya",
+    instructor: "Mohamed Mufassir",
+    description:
+      "Master number base conversions, binary arithmetic, and logic gate truth tables. Gain a solid foundation in the core mathematics of computer systems through hands-on practical exercises.",
+    color: "#00AEEF",
+    poster: "",
+    photos: [] as string[],
+  },
+];
+
+export const siteSettingsDefaults = {
+  email: siteConfig.email,
+  phone: siteConfig.phone,
+  whatsapp: siteConfig.whatsapp.number,
+  instagram: siteConfig.socials.instagram,
+  facebook: siteConfig.socials.facebook,
+  linkedin: siteConfig.socials.linkedin,
+};

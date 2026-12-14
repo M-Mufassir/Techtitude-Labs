@@ -2,10 +2,16 @@ import { useEffect, useRef } from 'react';
 import { animate, scroll } from 'framer-motion';
 import { projectShowcaseContent } from '../data/content';
 import { projectShowcaseImages, focalVideo } from '../assets/images';
+import { useBlock } from '../lib/api';
 
 export default function ProjectShowcase() {
   const containerRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLElement>(null);
+
+  // Images/video uploaded in the dashboard replace the built-in ones; fewer than 14 uploads are repeated to fill the grid.
+  const uploaded = useBlock<{ image?: string }[]>('showcaseGallery', []).map((g) => g.image).filter((u): u is string => !!u);
+  const uploadedVideo = useBlock<{ video?: string }>('showcaseVideo', {}).video;
+  const img = (n: number) => (uploaded.length ? uploaded[(n - 1) % uploaded.length] : projectShowcaseImages[`image-${n}` as keyof typeof projectShowcaseImages]);
 
   useEffect(() => {
     let cleanups: VoidFunction[] = [];
@@ -104,7 +110,7 @@ export default function ProjectShowcase() {
         /* Local scoped CSS for Project Showcase */
         .project-showcase-wrap {
           --gutter: 2rem;
-          background: #070B14;
+          background: var(--color-royal);
           overflow: clip;
           width: 100vw;
           margin-left: calc(-50vw + 50%);
@@ -125,7 +131,7 @@ export default function ProjectShowcase() {
 
         /* INTRO HEADER DECK */
         .project-showcase-header {
-          min-height: 100vh;
+          min-height: 55vh;
           display: grid;
           align-content: center;
           max-width: calc(100% - (2 * var(--gutter)));
@@ -135,18 +141,10 @@ export default function ProjectShowcase() {
         }
 
         .project-showcase-header .fluid {
-          font-size: clamp(5.5rem, 16vw, 14rem);
+          font-size: clamp(4rem, 12vw, 9rem);
           line-height: 0.75;
           margin: 0;
           font-family: inherit;
-        }
-
-        .project-showcase-header h2.fluid {
-          font-size: clamp(1rem, 3.5vw, 1.75rem);
-          padding-top: 48px;
-          line-height: 1.4;
-          max-width: 800px;
-          margin: 0 auto;
         }
 
         /* SCROLL WRAPPER & STICKY CONTAINER */
@@ -257,8 +255,8 @@ export default function ProjectShowcase() {
       
       {/* Title Section */}
       <header className="project-showcase-header">
-        <h1 className="fluid font-display font-bold whitespace-pre-line">{projectShowcaseContent.headerTitle}</h1>
-        <h2 className="fluid font-mono text-gray-400">{projectShowcaseContent.headerSubtitle}</h2>
+        <h2 className="fluid font-display font-bold whitespace-pre-line">{projectShowcaseContent.headerTitle}</h2>
+        <p className="mt-8 text-lg text-white/70">{projectShowcaseContent.headerSubtitle}</p>
       </header>
 
       {/* Interactive Canvas Track */}
@@ -268,33 +266,33 @@ export default function ProjectShowcase() {
             
             {/* Layer 1: Outer edges (6 items) */}
             <div className="layer">
-              <div><img src={projectShowcaseImages["image-1"]} alt="Work 1" /></div>
-              <div><img src={projectShowcaseImages["image-2"]} alt="Work 2" /></div>
-              <div><img src={projectShowcaseImages["image-3"]} alt="Work 3" /></div>
-              <div><img src={projectShowcaseImages["image-4"]} alt="Work 4" /></div>
-              <div><img src={projectShowcaseImages["image-5"]} alt="Work 5" /></div>
-              <div><img src={projectShowcaseImages["image-6"]} alt="Work 6" /></div>
+              <div><img src={img(1)} alt="Work 1" /></div>
+              <div><img src={img(2)} alt="Work 2" /></div>
+              <div><img src={img(3)} alt="Work 3" /></div>
+              <div><img src={img(4)} alt="Work 4" /></div>
+              <div><img src={img(5)} alt="Work 5" /></div>
+              <div><img src={img(6)} alt="Work 6" /></div>
             </div>
 
             {/* Layer 2: Inner columns (6 items) */}
             <div className="layer">
-              <div><img src={projectShowcaseImages["image-7"]} alt="Work 7" /></div>
-              <div><img src={projectShowcaseImages["image-8"]} alt="Work 8" /></div>
-              <div><img src={projectShowcaseImages["image-9"]} alt="Work 9" /></div>
-              <div><img src={projectShowcaseImages["image-10"]} alt="Work 10" /></div>
-              <div><img src={projectShowcaseImages["image-11"]} alt="Work 11" /></div>
-              <div><img src={projectShowcaseImages["image-12"]} alt="Work 12" /></div>
+              <div><img src={img(7)} alt="Work 7" /></div>
+              <div><img src={img(8)} alt="Work 8" /></div>
+              <div><img src={img(9)} alt="Work 9" /></div>
+              <div><img src={img(10)} alt="Work 10" /></div>
+              <div><img src={img(11)} alt="Work 11" /></div>
+              <div><img src={img(12)} alt="Work 12" /></div>
             </div>
 
             {/* Layer 3: Center column top and bottom (2 items) */}
             <div className="layer">
-              <div><img src={projectShowcaseImages["image-13"]} alt="Work 13" /></div>
-              <div><img src={projectShowcaseImages["image-14"]} alt="Work 14" /></div>
+              <div><img src={img(13)} alt="Work 13" /></div>
+              <div><img src={img(14)} alt="Work 14" /></div>
             </div>
 
             {/* Center Scaler Anchor Media (This starts full-screen) */}
             <div className="scaler">
-              <video src={focalVideo} className="focal-media" autoPlay loop muted playsInline />
+              <video src={uploadedVideo || focalVideo} className="focal-media" autoPlay loop muted playsInline />
             </div>
 
           </div>
