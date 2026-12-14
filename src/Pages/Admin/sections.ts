@@ -58,6 +58,7 @@ const places: Record<string, Place[]> = {
   projects: [at("Development › Case Studies › project cards", "/portfolio"), at("Welcome page › project count", "/gateway")],
   "studio-hero": [studioHome("top headline, intro and buttons")],
   "studio-capabilities": [studioHome("An Easier Way to Build and Scale Software")],
+  "studio-clients": [studioHome("Companies We Have Built Websites For")],
   "services-cards": [services("What We Build & Deliver"), at("Footer › service links")],
   "services-steps": [services("Our Proven Development Process")],
   "stack-tools": [at("Development › Our Stack › tool cards", "/stack")],
@@ -102,6 +103,7 @@ const list: Section[] = [
   // ---------- Development (id "studio") ----------
   { id: "studio-inbox", mode: "studio", label: "Project inquiries", icon: "Inbox", kind: "inbox", target: "studio", description: "Project requests from the Development contact form." },
   { id: "studio-reviews", mode: "studio", label: "Reviews", icon: "Quote", kind: "table", target: "testimonials", scope: { side: "studio" }, page: { label: "Development home", path: "/studio" }, description: "Partner reviews on the Development home page. Sample reviews show until you add one." },
+  { id: "studio-clients", mode: "studio", label: "Client logos", icon: "Building2", kind: "block", target: "servicesClients", page: { label: "Development home", path: "/studio" }, description: "Logos of the companies you built websites for. The section stays hidden until you add one." },
   { id: "projects", mode: "studio", label: "Portfolio projects", icon: "Briefcase", kind: "table", target: "projects", page: { label: "Portfolio", path: "/portfolio" }, description: "Case studies with descriptions, tech stack and screenshot slideshows." },
   { id: "studio-hero", mode: "studio", label: "Home — headline", icon: "Home", kind: "block", target: "studioHero", page: { label: "Development home", path: "/studio" }, description: "The headline, intro text and buttons at the top of the Development home page." },
   { id: "studio-numbers", mode: "studio", label: "Page numbers", icon: "TrendingUp", kind: "block", target: "studioNumbers", page: { label: "Development home", path: "/studio" }, description: "The figures and ratings in the number sections of the Development pages." },

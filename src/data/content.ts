@@ -885,8 +885,6 @@ export const servicesTechStack = [
   { category: "Robotics & Embedded Systems", borderColor: "#e0c4ff", items: ["Embedded C", "ROS 2", "Python", "ESP-32", "Raspberry Pi", "Linux"] },
 ];
 
-export const servicesClientLogos = ["Acme Corp", "Global Tech", "Stark Industries", "Wayne Enterprises", "Cyberdyne", "Umbrella Corp", "Massive Dynamic"];
-
 export const servicesRoadmap = ["Discovery Framework", "UI/UX Interactive Prototyping", "Agile Engineering", "Automated Testing & Deployment"];
 
 export const servicesProjectScopes = ["Custom Software / Web App", "E-Commerce Architecture", "AI & Automation Tools", "Digital Transformation"];

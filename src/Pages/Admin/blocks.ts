@@ -9,7 +9,6 @@ import {
   processSteps,
   servicesBuildCards,
   servicesCapabilityCards,
-  servicesClientLogos,
   servicesProjectScopes,
   servicesRoadmap,
   servicesSteps,
@@ -351,14 +350,16 @@ export const blockSpecs: Record<string, BlockSpec> = {
   servicesClients: {
     key: "servicesClients",
     kind: "list",
-    itemLabel: "client",
+    itemLabel: "company",
     titleKey: "name",
     fields: [
-      { key: "name", label: "Client name", type: "text", required: true },
-      { key: "logo", label: "Logo (optional)", type: "image", size: "400 × 200", help: "If set, the logo is shown instead of the name." },
+      { key: "name", label: "Company name", type: "text", required: true },
+      { key: "logo", label: "Logo", type: "image", size: "400 × 200", help: "A PNG with a clear background looks best. Without a logo, the name is shown." },
+      { key: "url", label: "Website link (optional)", type: "text", placeholder: "https://example.com", help: "Clicking the logo opens this website." },
     ],
-    defaults: servicesClientLogos.map((name) => ({ name })),
-    blank: { name: "", logo: "" },
+    // Starts empty, so only real clients ever show on the site.
+    defaults: [],
+    blank: { name: "", logo: "", url: "" },
   },
   processSteps: {
     key: "processSteps",

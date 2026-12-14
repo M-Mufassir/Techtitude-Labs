@@ -141,6 +141,95 @@ function WhyUs() {
   );
 }
 
+interface Client {
+  name?: string;
+  logo?: string;
+  url?: string;
+}
+
+const noClients: Client[] = [];
+
+/* `repeat` marks a second copy in the scrolling row, which the keyboard skips. */
+function ClientCard({ client: c, repeat }: { client: Client; repeat?: boolean }) {
+  const url = c.url?.trim();
+  const href = url && (/^https?:\/\//i.test(url) ? url : `https://${url}`);
+  const card = (
+    <>
+      <div className="flex h-24 items-center justify-center rounded-2xl bg-paper p-3 sm:h-36 sm:p-6">
+        {c.logo ? (
+          <img src={c.logo} alt="" loading="lazy" className="max-h-full max-w-full object-contain transition duration-300 group-hover:scale-105" />
+        ) : (
+          <span aria-hidden="true" className="font-display text-5xl font-bold text-brand">{c.name?.charAt(0)}</span>
+        )}
+      </div>
+      <div className="flex min-h-14 items-center justify-between gap-3 px-2 pt-3">
+        <span className="min-w-0 break-words text-sm font-semibold leading-snug sm:text-base">{c.name}</span>
+        {href && (
+          <span aria-hidden="true" className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-ice sm:h-10 sm:w-10 text-brand transition-colors group-hover:bg-brand group-hover:text-white">
+            <ArrowUpRight size={20} />
+          </span>
+        )}
+      </div>
+    </>
+  );
+  const box = "block h-full rounded-3xl bg-white p-2 sm:p-3";
+  return href ? (
+    <a href={href} target="_blank" rel="noreferrer" tabIndex={repeat ? -1 : undefined} className={cn(box, "group transition duration-300 hover:-translate-y-1 hover:shadow-xl")}>
+      {card}
+    </a>
+  ) : (
+    <div className={box}>{card}</div>
+  );
+}
+
+/* Added in the dashboard; the section is left out until there is at least one. */
+function Clients() {
+  const clients = useBlock("servicesClients", noClients).filter((c) => c.logo || c.name);
+  if (!clients.length) return null;
+  /* Up to four sit still in one row; more than that scroll by themselves. */
+  const scrolls = clients.length > 4;
+  /* A short list is repeated so that one pass of the row is still wider than a large screen. */
+  const row = scrolls ? Array.from({ length: Math.ceil(8 / clients.length) }, () => clients).flat() : [];
+
+  return (
+    <section className={studioLilacBand}>
+      <div className="wrap">
+        <Reveal className="mb-10 grid gap-5 lg:grid-cols-2 lg:items-end lg:gap-16">
+          <h2 className={cn(heading, "max-w-lg")}>Companies We Have Built Websites For</h2>
+          <p className="max-w-md leading-relaxed text-soft lg:justify-self-end">Businesses whose websites were designed and built by our team.</p>
+        </Reveal>
+        {!scrolls && (
+          <ul className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
+            {clients.map((c, i) => (
+              <li key={i}>
+                <Reveal delay={i * 0.07} className="h-full">
+                  <ClientCard client={c} />
+                </Reveal>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+      {scrolls && (
+        <div className="mask-edges overflow-hidden motion-reduce:overflow-x-auto motion-reduce:![mask-image:none]">
+          {/* The row is rendered twice so the loop has no seam. It pauses on hover and keyboard focus. */}
+          <div className="flex w-max py-2 hover:![animation-play-state:paused] focus-within:![animation-play-state:paused] motion-reduce:![animation:none]" style={{ animation: `marquee ${row.length * 5}s linear infinite` }}>
+            {[0, 1].map((copy) => (
+              <ul key={copy} aria-hidden={copy === 1 || undefined} className={cn("flex gap-3 pr-3 sm:gap-5 sm:pr-5", copy === 1 && "motion-reduce:hidden")}>
+                {row.map((c, i) => (
+                  <li key={i} aria-hidden={i >= clients.length || undefined} className={cn("w-[min(42vw,17.5rem)] shrink-0", i >= clients.length && "motion-reduce:hidden")}>
+                    <ClientCard client={c} repeat={copy === 1 || i >= clients.length} />
+                  </li>
+                ))}
+              </ul>
+            ))}
+          </div>
+        </div>
+      )}
+    </section>
+  );
+}
+
 /* The same scrolling review cards as the Academy pages. */
 function Reviews() {
   const added = useReviews("studio");
@@ -189,6 +278,7 @@ export default function StudioHome() {
       <Hero />
       <Services />
       <WhyUs />
+      <Clients />
       <Reviews />
       <Insights />
       <div className="bg-white">
