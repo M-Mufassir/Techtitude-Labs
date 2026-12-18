@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Building2, ChevronDown, ChevronRight, Eye, Pencil, Plus, Printer, Save, Trash2, X } from "lucide-react";
 import logoImg from "../../assets/Icon/Logo.webp";
 import { adminFetch, errMsg } from "./adminApi";
@@ -16,228 +16,13 @@ import {
   type InvoiceLineItem,
 } from "./billingTypes";
 import { inputCls } from "./fields";
+import { buildInvoiceHtml } from "./invoiceTemplate";
 import { btnGhost, btnPrimary } from "./styles";
-
-const escHtml = (s: unknown) =>
-  String(s ?? "")
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
-
-const statusBadgeCls: Record<string, string> = {
-  Paid: "bg-emerald-50 text-emerald-700 border-emerald-200",
-  Partial: "bg-amber-50 text-amber-700 border-amber-200",
-  Unpaid: "bg-slate-100 text-slate-700 border-slate-300",
-  Overdue: "bg-red-50 text-red-700 border-red-200",
-  Draft: "bg-slate-50 text-slate-500 border-slate-200",
-  Cancelled: "bg-slate-100 text-slate-400 border-slate-200 line-through",
-};
-
-const statusPrintColor: Record<string, { bg: string; fg: string; border: string }> = {
-  Paid: { bg: "#ecfdf5", fg: "#047857", border: "#a7f3d0" },
-  Partial: { bg: "#fffbeb", fg: "#b45309", border: "#fde68a" },
-  Unpaid: { bg: "#f1f5f9", fg: "#334155", border: "#cbd5e1" },
-  Overdue: { bg: "#fef2f2", fg: "#b91c1c", border: "#fecaca" },
-  Draft: { bg: "#f8fafc", fg: "#64748b", border: "#e2e8f0" },
-  Cancelled: { bg: "#f1f5f9", fg: "#94a3b8", border: "#cbd5e1" },
-};
 
 /** Builds a clean standalone A4 HTML document and prints it through a hidden iframe (no popup blocker, no admin chrome). */
 // eslint-disable-next-line react-refresh/only-export-components
 export function printInvoiceDocument(invoice: AdminInvoice) {
-  const totals = computeInvoiceTotals(invoice);
-  const absLogo = new URL(logoImg, window.location.origin).href;
-  const st = statusPrintColor[invoice.status] ?? statusPrintColor.Unpaid;
-  const fileTitle = [invoice.invoice_number, invoice.customer_company || invoice.customer_name || invoice.project_title]
-    .filter(Boolean)
-    .join(" - ");
-
-  const itemRows = totals.items
-    .map(
-      (item, idx) => `
-      <tr>
-        <td class="num">${idx + 1}</td>
-        <td>${escHtml(item.description || "Service")}</td>
-        <td class="num">${escHtml(item.quantity)}</td>
-        <td class="num">${escHtml(formatMoney(item.unit_price, invoice.currency))}</td>
-        <td class="num strong">${escHtml(formatMoney(item.amount, invoice.currency))}</td>
-      </tr>`,
-    )
-    .join("");
-
-  const html = `<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8" />
-  <title>${escHtml(fileTitle || "Invoice")}</title>
-  <style>
-    @page { size: A4; margin: 14mm; }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      color: #0f172a;
-      background: #fff;
-      font-size: 13px;
-      line-height: 1.5;
-      -webkit-print-color-adjust: exact;
-      print-color-adjust: exact;
-    }
-    .sheet { max-width: 780px; margin: 0 auto; }
-    .top { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; padding-bottom: 20px; border-bottom: 3px solid #253995; }
-    .brand-logo { height: 48px; width: auto; object-fit: contain; margin-bottom: 8px; display: block; }
-    .company-name { font-size: 18px; font-weight: 700; color: #0f172a; margin: 0; }
-    .company-tag { font-size: 12px; color: #475569; margin: 2px 0 8px; }
-    .company-meta { font-size: 11.5px; color: #475569; white-space: pre-line; line-height: 1.55; }
-    .inv-head { text-align: right; }
-    .inv-title { font-size: 28px; font-weight: 800; letter-spacing: 0.06em; color: #253995; margin: 0; line-height: 1.1; }
-    .inv-num { font-size: 14px; font-weight: 600; color: #0f172a; margin-top: 4px; }
-    .badge {
-      display: inline-block;
-      margin-top: 8px;
-      padding: 3px 10px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-      background: ${st.bg};
-      color: ${st.fg};
-      border: 1px solid ${st.border};
-    }
-    .dates { margin-top: 10px; font-size: 12px; color: #475569; }
-    .dates div { margin-top: 2px; }
-    .dates strong { color: #0f172a; }
-    .parties { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 20px; margin-top: 20px; }
-    .box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 14px 16px; }
-    .box-label { font-size: 10.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #64748b; margin: 0 0 6px; }
-    .client-name { font-size: 15px; font-weight: 700; color: #0f172a; margin: 0; }
-    .client-company { font-size: 13px; font-weight: 600; color: #334155; margin-top: 2px; }
-    .client-meta { font-size: 12px; color: #475569; margin-top: 6px; white-space: pre-line; line-height: 1.55; }
-    .kv { display: flex; justify-content: space-between; gap: 12px; font-size: 12px; padding: 3px 0; }
-    .kv span { color: #64748b; }
-    .kv strong { color: #0f172a; text-align: right; }
-    table { width: 100%; border-collapse: collapse; margin-top: 22px; }
-    thead th {
-      background: #253995;
-      color: #fff;
-      font-size: 11px;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      padding: 10px 12px;
-      text-align: left;
-    }
-    thead th:first-child { border-top-left-radius: 8px; }
-    thead th:last-child { border-top-right-radius: 8px; }
-    thead th.num, tbody td.num { text-align: right; font-variant-numeric: tabular-nums; }
-    tbody td { padding: 11px 12px; border-bottom: 1px solid #e2e8f0; vertical-align: top; }
-    tbody tr:nth-child(even) td { background: #f8fafc; }
-    tbody td.strong { font-weight: 600; }
-    .bottom { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 24px; margin-top: 22px; align-items: start; }
-    .notes-block { font-size: 12px; color: #475569; }
-    .notes-section { margin-bottom: 12px; }
-    .notes-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: #334155; margin: 0 0 4px; }
-    .notes-body { white-space: pre-line; margin: 0; }
-    .totals { border: 1px solid #e2e8f0; border-radius: 10px; overflow: hidden; }
-    .tot-row { display: flex; justify-content: space-between; padding: 9px 14px; font-size: 12.5px; border-bottom: 1px solid #f1f5f9; font-variant-numeric: tabular-nums; }
-    .tot-row.grand { background: #f8fafc; font-weight: 700; font-size: 14px; color: #0f172a; border-bottom: 1px solid #e2e8f0; }
-    .tot-row.paid { color: #047857; font-weight: 600; }
-    .tot-row.balance { background: #253995; color: #fff; font-weight: 700; font-size: 15px; border-bottom: none; padding: 12px 14px; }
-    .footer { margin-top: 32px; padding-top: 12px; border-top: 1px solid #e2e8f0; text-align: center; font-size: 11px; color: #64748b; }
-  </style>
-</head>
-<body>
-  <div class="sheet">
-    <div class="top">
-      <div>
-        <img src="${escHtml(absLogo)}" alt="${escHtml(invoice.company_name)}" class="brand-logo" />
-        <h1 class="company-name">${escHtml(invoice.company_name || "Techtitude Labs")}</h1>
-        ${invoice.company_tagline ? `<p class="company-tag">${escHtml(invoice.company_tagline)}</p>` : ""}
-        <div class="company-meta">${escHtml(
-          [invoice.company_address, invoice.company_phone, invoice.company_email, invoice.company_website]
-            .filter(Boolean)
-            .join("\n"),
-        )}</div>
-      </div>
-      <div class="inv-head">
-        <p class="inv-title">INVOICE</p>
-        <div class="inv-num">#${escHtml(invoice.invoice_number)}</div>
-        <span class="badge">${escHtml(invoice.status)}</span>
-        <div class="dates">
-          <div>Issue Date: <strong>${escHtml(invoice.issue_date)}</strong></div>
-          ${invoice.due_date ? `<div>Due Date: <strong>${escHtml(invoice.due_date)}</strong></div>` : ""}
-        </div>
-      </div>
-    </div>
-
-    <div class="parties">
-      <div class="box">
-        <p class="box-label">Bill To</p>
-        <p class="client-name">${escHtml(invoice.customer_name || invoice.customer_company || "Valued Client")}</p>
-        ${invoice.customer_company && invoice.customer_company !== invoice.customer_name ? `<div class="client-company">${escHtml(invoice.customer_company)}</div>` : ""}
-        <div class="client-meta">${escHtml(
-          [invoice.customer_address, invoice.customer_phone, invoice.customer_email].filter(Boolean).join("\n"),
-        )}</div>
-      </div>
-      <div class="box">
-        <p class="box-label">Project &amp; Payment</p>
-        ${invoice.project_title ? `<div class="kv"><span>Project</span><strong>${escHtml(invoice.project_title)}</strong></div>` : ""}
-        <div class="kv"><span>Currency</span><strong>${escHtml(invoice.currency)}</strong></div>
-        ${invoice.payment_method ? `<div class="kv"><span>Method</span><strong>${escHtml(invoice.payment_method)}</strong></div>` : ""}
-        <div class="kv"><span>Balance Due</span><strong>${escHtml(formatMoney(totals.balance_due, invoice.currency))}</strong></div>
-      </div>
-    </div>
-
-    <table>
-      <thead>
-        <tr>
-          <th class="num" style="width: 38px;">#</th>
-          <th>Description</th>
-          <th class="num" style="width: 72px;">Qty</th>
-          <th class="num" style="width: 135px;">Unit Price</th>
-          <th class="num" style="width: 145px;">Amount</th>
-        </tr>
-      </thead>
-      <tbody>${itemRows}</tbody>
-    </table>
-
-    <div class="bottom">
-      <div class="notes-block">
-        ${
-          invoice.company_bank_details
-            ? `<div class="notes-section"><p class="notes-title">Bank / Payment Details</p><p class="notes-body">${escHtml(invoice.company_bank_details)}</p></div>`
-            : ""
-        }
-        ${
-          invoice.notes
-            ? `<div class="notes-section"><p class="notes-title">Notes</p><p class="notes-body">${escHtml(invoice.notes)}</p></div>`
-            : ""
-        }
-        ${
-          invoice.terms
-            ? `<div class="notes-section"><p class="notes-title">Terms</p><p class="notes-body">${escHtml(invoice.terms)}</p></div>`
-            : ""
-        }
-      </div>
-      <div class="totals">
-        <div class="tot-row"><span>Subtotal</span><span>${escHtml(formatMoney(totals.subtotal, invoice.currency))}</span></div>
-        ${totals.discount > 0 ? `<div class="tot-row"><span>Discount</span><span>- ${escHtml(formatMoney(totals.discount, invoice.currency))}</span></div>` : ""}
-        ${totals.tax_rate > 0 ? `<div class="tot-row"><span>Tax (${escHtml(totals.tax_rate)}%)</span><span>${escHtml(formatMoney(totals.tax_amount, invoice.currency))}</span></div>` : ""}
-        <div class="tot-row grand"><span>Total Amount</span><span>${escHtml(formatMoney(totals.total_amount, invoice.currency))}</span></div>
-        <div class="tot-row paid"><span>Amount Paid</span><span>- ${escHtml(formatMoney(totals.amount_paid, invoice.currency))}</span></div>
-        <div class="tot-row balance"><span>Balance Due</span><span>${escHtml(formatMoney(totals.balance_due, invoice.currency))}</span></div>
-      </div>
-    </div>
-
-    <div class="footer">
-      ${escHtml(invoice.company_name || "Techtitude Labs")}${invoice.company_website ? ` · ${escHtml(invoice.company_website)}` : ""}${invoice.company_email ? ` · ${escHtml(invoice.company_email)}` : ""}
-    </div>
-  </div>
-</body>
-</html>`;
+  const html = buildInvoiceHtml(invoice, new URL(logoImg, window.location.origin).href);
 
   const iframe = document.createElement("iframe");
   iframe.style.position = "fixed";
@@ -275,171 +60,33 @@ export function printInvoiceDocument(invoice: AdminInvoice) {
   }
 }
 
-/** Visual invoice preview sheet shown inside the Preview & Print tab. */
+const A4_WIDTH = 794; // px at 96dpi
+const A4_HEIGHT = 1123;
+
+/** On-screen preview: the exact document that gets printed, scaled down to fit narrow screens. */
 function InvoicePreviewSheet({ invoice }: { invoice: AdminInvoice }) {
-  const totals = computeInvoiceTotals(invoice);
+  const box = useRef<HTMLDivElement>(null);
+  const [scale, setScale] = useState(1);
+  const [height, setHeight] = useState(A4_HEIGHT);
+
+  useEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const observer = new ResizeObserver(() => setScale(Math.min(1, el.clientWidth / A4_WIDTH)));
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
   return (
-    <div className="mx-auto max-w-3xl rounded-xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
-      <div className="flex flex-wrap items-start justify-between gap-6 border-b-2 border-[var(--accent)] pb-5">
-        <div>
-          <img src={logoImg} alt={invoice.company_name} className="mb-2 h-11 w-auto object-contain" />
-          <h4 className="text-lg font-bold text-slate-900">{invoice.company_name || "Techtitude Labs"}</h4>
-          {invoice.company_tagline && <p className="text-xs text-slate-500">{invoice.company_tagline}</p>}
-          <div className="mt-2 space-y-0.5 whitespace-pre-line text-xs text-slate-600">
-            {[invoice.company_address, invoice.company_phone, invoice.company_email, invoice.company_website]
-              .filter(Boolean)
-              .map((line, i) => (
-                <p key={i}>{line}</p>
-              ))}
-          </div>
-        </div>
-        <div className="text-left sm:text-right">
-          <p className="text-2xl font-extrabold tracking-wider text-[var(--accent)]">INVOICE</p>
-          <p className="mt-0.5 text-sm font-semibold text-slate-900">#{invoice.invoice_number || "DRAFT"}</p>
-          <span
-            className={`mt-2 inline-block rounded-full border px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide ${statusBadgeCls[invoice.status] ?? statusBadgeCls.Unpaid}`}
-          >
-            {invoice.status}
-          </span>
-          <div className="mt-3 space-y-0.5 text-xs text-slate-600">
-            <p>
-              Issue Date: <strong className="text-slate-900">{invoice.issue_date}</strong>
-            </p>
-            {invoice.due_date && (
-              <p>
-                Due Date: <strong className="text-slate-900">{invoice.due_date}</strong>
-              </p>
-            )}
-          </div>
-        </div>
-      </div>
-
-      <div className="mt-5 grid gap-4 sm:grid-cols-2">
-        <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-4">
-          <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Bill To</p>
-          <p className="mt-1 text-base font-bold text-slate-900">
-            {invoice.customer_name || invoice.customer_company || "Valued Client"}
-          </p>
-          {invoice.customer_company && invoice.customer_company !== invoice.customer_name && (
-            <p className="text-sm font-medium text-slate-700">{invoice.customer_company}</p>
-          )}
-          <div className="mt-2 space-y-0.5 whitespace-pre-line text-xs text-slate-600">
-            {[invoice.customer_address, invoice.customer_phone, invoice.customer_email].filter(Boolean).map((line, i) => (
-              <p key={i}>{line}</p>
-            ))}
-          </div>
-        </div>
-
-        <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-4">
-          <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Project &amp; Payment</p>
-          <dl className="mt-2 space-y-1.5 text-xs">
-            {invoice.project_title && (
-              <div className="flex justify-between gap-2">
-                <dt className="text-slate-500">Project</dt>
-                <dd className="text-right font-semibold text-slate-900">{invoice.project_title}</dd>
-              </div>
-            )}
-            <div className="flex justify-between gap-2">
-              <dt className="text-slate-500">Currency</dt>
-              <dd className="font-semibold text-slate-900">{invoice.currency}</dd>
-            </div>
-            {invoice.payment_method && (
-              <div className="flex justify-between gap-2">
-                <dt className="text-slate-500">Payment method</dt>
-                <dd className="font-semibold text-slate-900">{invoice.payment_method}</dd>
-              </div>
-            )}
-            <div className="flex justify-between gap-2 border-t border-slate-200 pt-1.5">
-              <dt className="text-slate-500">Balance due</dt>
-              <dd className="font-bold text-[var(--accent)] tabular-nums">
-                {formatMoney(totals.balance_due, invoice.currency)}
-              </dd>
-            </div>
-          </dl>
-        </div>
-      </div>
-
-      <div className="mt-5 overflow-x-auto rounded-lg border border-slate-200">
-        <table className="w-full text-left text-xs sm:text-sm">
-          <thead className="bg-[var(--accent)] text-[11px] uppercase tracking-wider text-white">
-            <tr>
-              <th className="w-10 px-3 py-2.5 text-right font-semibold">#</th>
-              <th className="px-3 py-2.5 font-semibold">Description</th>
-              <th className="w-16 px-3 py-2.5 text-right font-semibold">Qty</th>
-              <th className="w-32 px-3 py-2.5 text-right font-semibold">Unit Price</th>
-              <th className="w-36 px-3 py-2.5 text-right font-semibold">Amount</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-slate-200">
-            {totals.items.map((item, idx) => (
-              <tr key={idx} className={idx % 2 === 1 ? "bg-slate-50/70" : ""}>
-                <td className="px-3 py-2.5 text-right text-slate-500 tabular-nums">{idx + 1}</td>
-                <td className="px-3 py-2.5 text-slate-800">{item.description || "Service"}</td>
-                <td className="px-3 py-2.5 text-right text-slate-700 tabular-nums">{item.quantity}</td>
-                <td className="px-3 py-2.5 text-right text-slate-700 tabular-nums">
-                  {formatMoney(item.unit_price, invoice.currency)}
-                </td>
-                <td className="px-3 py-2.5 text-right font-semibold text-slate-900 tabular-nums">
-                  {formatMoney(item.amount, invoice.currency)}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-
-      <div className="mt-5 grid gap-5 sm:grid-cols-[1.1fr_0.9fr]">
-        <div className="space-y-3 text-xs text-slate-600">
-          {invoice.company_bank_details && (
-            <div>
-              <p className="font-bold uppercase tracking-wider text-slate-700">Bank / Payment Details</p>
-              <p className="mt-1 whitespace-pre-line">{invoice.company_bank_details}</p>
-            </div>
-          )}
-          {invoice.notes && (
-            <div>
-              <p className="font-bold uppercase tracking-wider text-slate-700">Notes</p>
-              <p className="mt-1 whitespace-pre-line">{invoice.notes}</p>
-            </div>
-          )}
-          {invoice.terms && (
-            <div>
-              <p className="font-bold uppercase tracking-wider text-slate-700">Terms</p>
-              <p className="mt-1 whitespace-pre-line">{invoice.terms}</p>
-            </div>
-          )}
-        </div>
-
-        <div className="overflow-hidden rounded-lg border border-slate-200 text-sm">
-          <div className="flex justify-between border-b border-slate-100 px-4 py-2 text-slate-600">
-            <span>Subtotal</span>
-            <span className="tabular-nums">{formatMoney(totals.subtotal, invoice.currency)}</span>
-          </div>
-          {totals.discount > 0 && (
-            <div className="flex justify-between border-b border-slate-100 px-4 py-2 text-slate-600">
-              <span>Discount</span>
-              <span className="tabular-nums">- {formatMoney(totals.discount, invoice.currency)}</span>
-            </div>
-          )}
-          {totals.tax_rate > 0 && (
-            <div className="flex justify-between border-b border-slate-100 px-4 py-2 text-slate-600">
-              <span>Tax ({totals.tax_rate}%)</span>
-              <span className="tabular-nums">{formatMoney(totals.tax_amount, invoice.currency)}</span>
-            </div>
-          )}
-          <div className="flex justify-between border-b border-slate-200 bg-slate-50 px-4 py-2.5 font-bold text-slate-900">
-            <span>Total Amount</span>
-            <span className="tabular-nums">{formatMoney(totals.total_amount, invoice.currency)}</span>
-          </div>
-          <div className="flex justify-between border-b border-slate-100 px-4 py-2 font-semibold text-emerald-700">
-            <span>Amount Paid</span>
-            <span className="tabular-nums">- {formatMoney(totals.amount_paid, invoice.currency)}</span>
-          </div>
-          <div className="flex justify-between bg-[var(--accent)] px-4 py-3 text-base font-bold text-white">
-            <span>Balance Due</span>
-            <span className="tabular-nums">{formatMoney(totals.balance_due, invoice.currency)}</span>
-          </div>
-        </div>
+    <div ref={box} className="mx-auto w-full max-w-[794px]">
+      <div className="overflow-hidden bg-white shadow-md" style={{ height: height * scale }}>
+        <iframe
+          title="Invoice preview"
+          srcDoc={buildInvoiceHtml(invoice, new URL(logoImg, window.location.origin).href)}
+          onLoad={(e) => setHeight(e.currentTarget.contentDocument?.body.scrollHeight || A4_HEIGHT)}
+          className="origin-top-left border-0"
+          style={{ width: A4_WIDTH, height, transform: `scale(${scale})` }}
+        />
       </div>
     </div>
   );
