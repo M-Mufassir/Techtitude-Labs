@@ -3,7 +3,7 @@ import { adminFetch, errMsg } from "./adminApi";
 import MediaLibrary from "./MediaLibrary";
 import { card } from "./styles";
 
-type Info = Record<"files" | "bytes" | "used" | "limit" | "submissions" | "testimonials" | "workshops" | "projects" | "team" | "faqs" | "sections", number>;
+type Info = Record<"files" | "bytes" | "used" | "limit" | "submissions" | "testimonials" | "workshops" | "projects" | "invoices" | "team" | "faqs" | "sections", number>;
 
 const size = (n: number) => {
   if (n >= 1024 ** 3) return `${+(n / 1024 ** 3).toFixed(2)} GB`;
@@ -16,6 +16,7 @@ const records: [keyof Info, string][] = [
   ["testimonials", "Reviews"],
   ["workshops", "Workshops"],
   ["projects", "Projects"],
+  ["invoices", "Invoices"],
   ["team", "Team members"],
   ["faqs", "FAQs"],
   ["sections", "Edited page sections"],

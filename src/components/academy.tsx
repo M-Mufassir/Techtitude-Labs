@@ -77,7 +77,14 @@ function ReviewCard({ review }: { review: Review }) {
     <div className="grid h-full grid-cols-[7rem_1fr] grid-rows-[auto_1fr] gap-x-3 lg:grid-cols-[7.5rem_1fr]">
       <div className="mb-3 aspect-[11/10] overflow-hidden rounded-2xl bg-tile">
         {review.photo ? (
-          <img src={review.photo} alt="" className="h-full w-full object-cover object-top pt-2" />
+          <img
+            src={review.photo}
+            alt=""
+            className={cn(
+              "h-full w-full object-cover object-top",
+              !(review.photo.startsWith("/uploads/") || review.photo.startsWith("http")) && "pt-2",
+            )}
+          />
         ) : (
           <span aria-hidden="true" className="grid h-full w-full place-items-center font-display text-4xl font-bold text-brand">{review.name.charAt(0)}</span>
         )}

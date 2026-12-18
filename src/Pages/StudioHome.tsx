@@ -7,7 +7,7 @@ import { ArrowNotch, ReviewStrip } from "../components/academy";
 import { StudioBanner, StudioIcon, StudioTile, studioLilacBand, studioWhiteBand } from "../components/studio";
 import { Burst } from "../components/Doodles";
 import { studioCapabilities as defaultCapabilities, studioHero, studioMockup } from "../data/content";
-import { useBlock, useTeam, useReviews } from "../lib/api";
+import { useBlock, useTeam, useReviews, useStudioClients, type StudioClient } from "../lib/api";
 import { teamMembersImages } from "../assets/images";
 import { cn } from "../lib/utils";
 import { usePhotos } from "../data/photos";
@@ -141,18 +141,12 @@ function WhyUs() {
   );
 }
 
-interface Client {
-  name?: string;
-  logo?: string;
-  url?: string;
-}
-
-const noClients: Client[] = [];
-
 /* `repeat` marks a second copy in the scrolling row, which the keyboard skips. */
-function ClientCard({ client: c, repeat }: { client: Client; repeat?: boolean }) {
+function ClientCard({ client: c, repeat }: { client: StudioClient; repeat?: boolean }) {
   const url = c.url?.trim();
   const href = url && (/^https?:\/\//i.test(url) ? url : `https://${url}`);
+  const casePath = !href && c.projectId ? `/portfolio#${c.projectId}` : "";
+  const interactive = Boolean(href || casePath);
   const card = (
     <>
       <div className="flex h-24 items-center justify-center rounded-2xl bg-paper p-3 sm:h-36 sm:p-6">
@@ -164,7 +158,7 @@ function ClientCard({ client: c, repeat }: { client: Client; repeat?: boolean })
       </div>
       <div className="flex min-h-14 items-center justify-between gap-3 px-2 pt-3">
         <span className="min-w-0 break-words text-sm font-semibold leading-snug sm:text-base">{c.name}</span>
-        {href && (
+        {interactive && (
           <span aria-hidden="true" className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-ice sm:h-10 sm:w-10 text-brand transition-colors group-hover:bg-brand group-hover:text-white">
             <ArrowUpRight size={20} />
           </span>
@@ -173,18 +167,26 @@ function ClientCard({ client: c, repeat }: { client: Client; repeat?: boolean })
     </>
   );
   const box = "block h-full rounded-3xl bg-white p-2 sm:p-3";
-  return href ? (
-    <a href={href} target="_blank" rel="noreferrer" tabIndex={repeat ? -1 : undefined} className={cn(box, "group transition duration-300 hover:-translate-y-1 hover:shadow-xl")}>
-      {card}
-    </a>
-  ) : (
-    <div className={box}>{card}</div>
-  );
+  if (href) {
+    return (
+      <a href={href} target="_blank" rel="noreferrer" tabIndex={repeat ? -1 : undefined} className={cn(box, "group transition duration-300 hover:-translate-y-1 hover:shadow-xl")}>
+        {card}
+      </a>
+    );
+  }
+  if (casePath) {
+    return (
+      <Link to={casePath} tabIndex={repeat ? -1 : undefined} className={cn(box, "group transition duration-300 hover:-translate-y-1 hover:shadow-xl")}>
+        {card}
+      </Link>
+    );
+  }
+  return <div className={box}>{card}</div>;
 }
 
-/* Added in the dashboard; the section is left out until there is at least one. */
+/* Synced automatically from published projects + manual entries in the dashboard; hidden until there is at least one. */
 function Clients() {
-  const clients = useBlock("servicesClients", noClients).filter((c) => c.logo || c.name);
+  const clients = useStudioClients().filter((c) => c.logo || c.name);
   if (!clients.length) return null;
   /* Up to four sit still in one row; more than that scroll by themselves. */
   const scrolls = clients.length > 4;

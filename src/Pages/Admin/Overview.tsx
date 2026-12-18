@@ -20,6 +20,7 @@ type Row = Record<string, unknown>;
 interface Counts {
   workshops?: Row[];
   projects?: Row[];
+  invoices?: Row[];
   testimonials?: Row[];
   team?: Row[];
   faqs?: Row[];
@@ -46,8 +47,9 @@ export default function Overview({
   useEffect(() => {
     let alive = true;
     const get = (path: string) => adminFetch<Row[]>(path).catch(() => undefined);
-    Promise.all([get("/workshops"), get("/projects"), get("/testimonials"), get("/team"), get("/faqs"), get("/media")]).then(
-      ([workshops, projects, testimonials, team, faqs, media]) => alive && setCounts({ workshops, projects, testimonials, team, faqs, media }),
+    Promise.all([get("/workshops"), get("/projects"), get("/invoices"), get("/testimonials"), get("/team"), get("/faqs"), get("/media")]).then(
+      ([workshops, projects, invoices, testimonials, team, faqs, media]) =>
+        alive && setCounts({ workshops, projects, invoices, testimonials, team, faqs, media }),
     );
     return () => {
       alive = false;
@@ -55,7 +57,11 @@ export default function Overview({
   }, []);
 
   const n = (rows?: Row[]) => (rows ? rows.length : "–");
-  const reviews = (side: string) => n(counts.testimonials?.filter((t) => t.side === side));
+  const projectReviews = counts.projects ? counts.projects.filter((p) => p.published && p.show_in_reviews !== 0 && String(p.review_text ?? "").trim()).length : 0;
+  const reviews = (side: string) =>
+    counts.testimonials
+      ? counts.testimonials.filter((t) => t.side === side).length + (side === "studio" ? projectReviews : 0)
+      : "–";
   const now = new Date().toLocaleString("sv-SE", { timeZone: "Asia/Colombo" });
   const upcoming = counts.workshops ? counts.workshops.filter((w) => w.published && String(w.starts_at) >= now).length : "–";
   const mine = inbox.filter((r) => r.form_type === mode);
@@ -72,9 +78,9 @@ export default function Overview({
         ]
       : mode === "studio"
         ? [
-            { label: "Portfolio projects", value: n(counts.projects) },
-            { label: "Reviews", value: reviews("studio") },
-            { label: "Team members", value: n(counts.team) },
+            { label: "Projects", value: n(counts.projects) },
+            { label: "Invoices", value: n(counts.invoices) },
+            { label: "Partner reviews", value: reviews("studio") },
             { label: "New inquiries", value: newCount },
           ]
         : [

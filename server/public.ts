@@ -60,20 +60,81 @@ export function publicWorkshops(rows: Row[]) {
 }
 
 export const publicTestimonials = (rows: Row[]) =>
-  rows.map((r) => ({ text: r.text, image: r.image_url, name: r.name, role: r.role, side: r.side || "academy" }));
+  rows.map((r) => ({ text: r.text, image: r.image_url, name: r.name, role: r.role, rating: 5, side: r.side || "academy" }));
+
+export const publicProjectReviews = (rows: Row[]) =>
+  rows
+    .filter((r) => r.show_in_reviews !== 0 && String(r.review_text ?? "").trim() !== "")
+    .map((r) => ({
+      text: String(r.review_text ?? "").trim(),
+      image: String(r.customer_image ?? "").trim(),
+      name: String(r.customer_name || r.client || r.title || "").trim(),
+      role: String(r.customer_role || r.client || "").trim(),
+      rating: Math.min(5, Math.max(1, Number(r.review_rating) || 5)),
+      side: "studio",
+      projectId: String(r.slug ?? ""),
+    }));
+
+export const publicClients = (projectRows: Row[], manualClients: unknown) => {
+  const seen = new Set<string>();
+  const out: { name: string; logo: string; url: string; projectId?: string }[] = [];
+
+  const pushUnique = (item: { name: string; logo: string; url: string; projectId?: string }) => {
+    if (!item.name && !item.logo) return;
+    const key = (item.name || item.logo).toLowerCase().trim();
+    if (seen.has(key)) return;
+    seen.add(key);
+    out.push(item);
+  };
+
+  for (const r of projectRows) {
+    if (!r.show_in_clients) continue;
+    const name = String(r.client || r.title || "").trim();
+    const logo = String(r.company_logo ?? "").trim();
+    if (!name && !logo) continue;
+    pushUnique({
+      name,
+      logo,
+      url: String(r.url ?? "").trim(),
+      projectId: String(r.slug ?? ""),
+    });
+  }
+
+  if (Array.isArray(manualClients)) {
+    for (const raw of manualClients) {
+      if (!raw || typeof raw !== "object") continue;
+      const c = raw as Record<string, unknown>;
+      pushUnique({
+        name: String(c.name ?? "").trim(),
+        logo: String(c.logo ?? "").trim(),
+        url: String(c.url ?? "").trim(),
+      });
+    }
+  }
+
+  return out;
+};
 
 export const publicProjects = (rows: Row[]) =>
-  rows.map((r) => ({
-    id: r.slug,
-    client: r.client,
-    title: r.title,
-    description: r.description,
-    metrics: r.metrics,
-    stack: r.stack,
-    category: r.category,
-    url: (r.url as string) || "",
-    images: Array.isArray(r.images) ? r.images : [],
-  }));
+  rows
+    .filter((r) => r.show_in_portfolio !== 0)
+    .map((r) => ({
+      id: r.slug,
+      client: r.client,
+      title: r.title,
+      description: r.description,
+      metrics: r.metrics,
+      stack: r.stack,
+      category: r.category,
+      url: (r.url as string) || "",
+      images: Array.isArray(r.images) ? r.images : [],
+      companyLogo: (r.company_logo as string) || "",
+      customerName: (r.customer_name as string) || "",
+      customerRole: (r.customer_role as string) || "",
+      customerImage: (r.customer_image as string) || "",
+      reviewText: (r.review_text as string) || "",
+      reviewRating: Math.min(5, Math.max(1, Number(r.review_rating) || 5)),
+    }));
 
 export const publicTeam = (rows: Row[]) =>
   rows.map((r) => ({

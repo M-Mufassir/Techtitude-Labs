@@ -5,7 +5,8 @@ import contactHandler from "../api/contact.js";
 import { BLOCKS, isBlockKey, validBlockShape } from "./blocks.js";
 import { assertAuthConfigured, clearSession, currentAdmin, rateLimit, requireAdmin, setSession } from "./auth.js";
 import { query } from "./db.js";
-import { publicFaqs, publicProjects, publicTeam, publicTestimonials, publicWorkshops } from "./public.js";
+import { ensureSchema } from "./migrate.js";
+import { publicClients, publicFaqs, publicProjectReviews, publicProjects, publicTeam, publicTestimonials, publicWorkshops } from "./public.js";
 import * as repo from "./repo.js";
 import { deleteMedia, listMedia, saveMedia, serveMedia, storageInfo, upload } from "./uploads.js";
 
@@ -23,6 +24,16 @@ app.get("/uploads/:name", serveMedia);
 
 const api = express.Router();
 
+// Ensure newer project columns and the invoices table exist on older databases (e.g. live Turso).
+api.use(async (_req, _res, next) => {
+  try {
+    await ensureSchema();
+    next();
+  } catch (err) {
+    next(err);
+  }
+});
+
 // ---------- Public content ----------
 api.get("/health", async (_req, res) => {
   await query("SELECT 1");
@@ -30,8 +41,21 @@ api.get("/health", async (_req, res) => {
 });
 
 api.get("/workshops", async (_req, res) => res.json(publicWorkshops(await repo.list(repo.resources.workshops, { onlyPublished: true }))));
-api.get("/testimonials", async (_req, res) => res.json(publicTestimonials(await repo.list(repo.resources.testimonials, { onlyPublished: true }))));
+api.get("/testimonials", async (_req, res) => {
+  const [manualRows, projectRows] = await Promise.all([
+    repo.list(repo.resources.testimonials, { onlyPublished: true }),
+    repo.list(repo.resources.projects, { onlyPublished: true }),
+  ]);
+  res.json([...publicProjectReviews(projectRows), ...publicTestimonials(manualRows)]);
+});
 api.get("/projects", async (_req, res) => res.json(publicProjects(await repo.list(repo.resources.projects, { onlyPublished: true }))));
+api.get("/clients", async (_req, res) => {
+  const [projectRows, manualClients] = await Promise.all([
+    repo.list(repo.resources.projects, { onlyPublished: true }),
+    repo.getBlock("servicesClients"),
+  ]);
+  res.json(publicClients(projectRows, manualClients));
+});
 api.get("/team", async (_req, res) => res.json(publicTeam(await repo.list(repo.resources.team, { onlyPublished: true }))));
 api.get("/faqs", async (_req, res) => res.json(publicFaqs(await repo.list(repo.resources.faqs, { onlyPublished: true }))));
 
@@ -179,6 +203,72 @@ admin.post("/upload", (req, res, next) => {
 });
 admin.delete("/media/:name", async (req, res) => {
   if (!(await deleteMedia(String(req.params.name)))) return res.status(404).json({ error: "Not found" });
+  res.json({ ok: true });
+});
+
+// Invoices
+async function maybeSyncInvoiceToProject(invoice: Record<string, unknown> | null, sync: unknown) {
+  if (!sync || !invoice || !invoice.project_id) return;
+  const project = await repo.get(repo.resources.projects, Number(invoice.project_id));
+  if (!project) return;
+  const existingPayments = Array.isArray(project.payments) ? project.payments : [];
+  const extraPaid = existingPayments.reduce<number>(
+    (sum, p) => sum + Math.max(0, Number((p as Record<string, unknown>)?.amount || 0)),
+    0,
+  );
+  const targetPaid = Math.max(0, Number(invoice.amount_paid || 0));
+  if (extraPaid === 0) {
+    await repo.update(repo.resources.projects, Number(project.id), { initial_payment: targetPaid });
+    return;
+  }
+  const currentTotalPaid = Math.max(0, Number(project.initial_payment || 0)) + extraPaid;
+  const delta = Math.round((targetPaid - currentTotalPaid) * 100) / 100;
+  if (delta > 0) {
+    const today = new Date().toLocaleString("sv-SE", { timeZone: "Asia/Colombo" }).slice(0, 10);
+    await repo.update(repo.resources.projects, Number(project.id), {
+      payments: [
+        ...existingPayments,
+        {
+          id: `pay-${Date.now()}`,
+          date: today,
+          amount: delta,
+          method: String(invoice.payment_method || "Bank Transfer"),
+          note: `Synced from ${String(invoice.invoice_number || "invoice")}`,
+        },
+      ],
+    });
+  }
+}
+
+admin.get("/invoices/next-number", async (_req, res) => {
+  res.json({ invoice_number: await repo.nextInvoiceNumber() });
+});
+admin.get("/invoices", async (req, res) => {
+  const raw = req.query.project_id;
+  const projectId = raw !== undefined && raw !== "" ? Number(raw) : undefined;
+  if (projectId !== undefined && (!Number.isInteger(projectId) || projectId < 1)) {
+    throw new repo.ValidationError("Invalid project_id");
+  }
+  res.json(await repo.listInvoices(projectId));
+});
+admin.get("/invoices/:id", async (req, res) => {
+  const row = await repo.getInvoice(idParam(req));
+  if (!row) return res.status(404).json({ error: "Not found" });
+  res.json(row);
+});
+admin.post("/invoices", async (req, res) => {
+  const created = await repo.createInvoice(req.body ?? {});
+  await maybeSyncInvoiceToProject(created, req.body?.sync_project);
+  res.status(201).json(created);
+});
+admin.put("/invoices/:id", async (req, res) => {
+  const updated = await repo.updateInvoice(idParam(req), req.body ?? {});
+  if (!updated) return res.status(404).json({ error: "Not found" });
+  await maybeSyncInvoiceToProject(updated, req.body?.sync_project);
+  res.json(updated);
+});
+admin.delete("/invoices/:id", async (req, res) => {
+  if (!(await repo.deleteInvoice(idParam(req)))) return res.status(404).json({ error: "Not found" });
   res.json({ ok: true });
 });
 

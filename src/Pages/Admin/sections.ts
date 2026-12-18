@@ -15,7 +15,7 @@ export interface Section {
   page?: { label: string; path: string };
   /** Every place a change shows up (filled in from `places`). */
   where?: Place[];
-  kind: "table" | "block" | "inbox" | "media" | "storage";
+  kind: "table" | "block" | "inbox" | "media" | "storage" | "projects" | "invoices";
   /** Fixed values for a table section. */
   scope?: Record<string, string>;
   /** Listed under the "Photos" heading. */
@@ -55,7 +55,13 @@ const places: Record<string, Place[]> = {
   "studio-inbox": [],
   "studio-numbers": [studioHome("top and Why Choose Our Engineering?"), services("number boxes"), at("Development › Our Stack › number boxes", "/stack"), at("Development › Case Studies › top", "/portfolio"), at("Development › About Us › top and Our Impact in Numbers", "/studio/about")],
   "studio-reviews": [studioHome("What Our Partners Say")],
-  projects: [at("Development › Case Studies › project cards", "/portfolio"), at("Welcome page › project count", "/gateway")],
+  projects: [
+    at("Development › Case Studies › project cards", "/portfolio"),
+    studioHome("Companies We Have Built Websites For"),
+    studioHome("What Our Partners Say"),
+    at("Welcome page › project count", "/gateway"),
+  ],
+  "studio-invoices": [],
   "studio-hero": [studioHome("top headline, intro and buttons")],
   "studio-capabilities": [studioHome("An Easier Way to Build and Scale Software")],
   "studio-clients": [studioHome("Companies We Have Built Websites For")],
@@ -102,9 +108,10 @@ const list: Section[] = [
 
   // ---------- Development (id "studio") ----------
   { id: "studio-inbox", mode: "studio", label: "Project inquiries", icon: "Inbox", kind: "inbox", target: "studio", description: "Project requests from the Development contact form." },
-  { id: "studio-reviews", mode: "studio", label: "Reviews", icon: "Quote", kind: "table", target: "testimonials", scope: { side: "studio" }, page: { label: "Development home", path: "/studio" }, description: "Partner reviews on the Development home page. Sample reviews show until you add one." },
-  { id: "studio-clients", mode: "studio", label: "Client logos", icon: "Building2", kind: "block", target: "servicesClients", page: { label: "Development home", path: "/studio" }, description: "Logos of the companies you built websites for. The section stays hidden until you add one." },
-  { id: "projects", mode: "studio", label: "Portfolio projects", icon: "Briefcase", kind: "table", target: "projects", page: { label: "Portfolio", path: "/portfolio" }, description: "Case studies with descriptions, tech stack and screenshot slideshows." },
+  { id: "projects", mode: "studio", label: "Projects & Billing", icon: "Briefcase", kind: "projects", target: "projects", page: { label: "Portfolio", path: "/portfolio" }, description: "Manage client projects, company logos, customer reviews, project & domain costs, balances, and auto-sync to live pages." },
+  { id: "studio-invoices", mode: "studio", label: "Invoices", icon: "Receipt", kind: "invoices", description: "Create, edit, and print invoices with customer info, Techtitude Labs company details, initial payments, and balances." },
+  { id: "studio-reviews", mode: "studio", label: "Partner reviews", icon: "Quote", kind: "table", target: "testimonials", scope: { side: "studio" }, page: { label: "Development home", path: "/studio" }, description: "Extra standalone partner reviews. Published projects with a customer review sync here automatically." },
+  { id: "studio-clients", mode: "studio", label: "Client logos", icon: "Building2", kind: "block", target: "servicesClients", page: { label: "Development home", path: "/studio" }, description: "Extra standalone company logos. Published projects with a logo sync to the live page automatically." },
   { id: "studio-hero", mode: "studio", label: "Home — headline", icon: "Home", kind: "block", target: "studioHero", page: { label: "Development home", path: "/studio" }, description: "The headline, intro text and buttons at the top of the Development home page." },
   { id: "studio-numbers", mode: "studio", label: "Page numbers", icon: "TrendingUp", kind: "block", target: "studioNumbers", page: { label: "Development home", path: "/studio" }, description: "The figures and ratings in the number sections of the Development pages." },
   { id: "studio-capabilities", mode: "studio", label: "Capabilities", icon: "Layers3", kind: "block", target: "studioCapabilities", page: { label: "Development home", path: "/studio" }, description: "The service cards on the Development home page." },

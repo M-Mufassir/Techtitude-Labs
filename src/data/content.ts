@@ -399,6 +399,14 @@ export interface Project {
   url?: string;
   /** Screenshot URLs uploaded in the dashboard; empty means the built-in screenshots are used. */
   images?: string[];
+  /** Client company logo (uploaded in the dashboard). */
+  companyLogo?: string;
+  /** Customer / partner contact details for showcase & review. */
+  customerName?: string;
+  customerRole?: string;
+  customerImage?: string;
+  reviewText?: string;
+  reviewRating?: number;
 }
 
 // ============================================================
@@ -1174,9 +1182,14 @@ export const workshopGallerySessions = [
 ];
 
 export const siteSettingsDefaults = {
+  companyName: siteConfig.name,
+  companyTagline: "Software Development & Digital Solutions",
   email: siteConfig.email,
   phone: siteConfig.phone,
   whatsapp: siteConfig.whatsapp.number,
+  address: "Thihariya, Sri Lanka",
+  website: "https://techtitude-labs.vercel.app",
+  bankDetails: "",
   instagram: siteConfig.socials.instagram,
   facebook: siteConfig.socials.facebook,
   linkedin: siteConfig.socials.linkedin,

@@ -12,15 +12,12 @@ import {
   workshops,
 } from "../src/data/content.js";
 import { client, query, usingTurso } from "./db.js";
+import { ensureSchema } from "./migrate.js";
 import * as repo from "./repo.js";
 
 async function createTables() {
   await client.executeMultiple(readFileSync(new URL("./schema.sql", import.meta.url), "utf8"));
-  // Databases made before this column existed.
-  const { rows } = await query("PRAGMA table_info(workshops)");
-  if (!rows.some((c) => c.name === "time_text")) await query("ALTER TABLE workshops ADD COLUMN time_text TEXT NOT NULL DEFAULT ''");
-  const projectColumns = (await query("PRAGMA table_info(projects)")).rows;
-  if (!projectColumns.some((c) => c.name === "url")) await query("ALTER TABLE projects ADD COLUMN url TEXT NOT NULL DEFAULT ''");
+  await ensureSchema();
   console.log(`✓ Tables ready in ${usingTurso ? "Turso" : "local.db"}`);
 }
 
@@ -87,6 +84,7 @@ async function seedContent() {
       await repo.create(repo.resources.projects, {
         slug: p.id, client: p.client, title: p.title, description: p.description, category: p.category, url: p.url, images: p.images,
         metrics: p.metrics, stack: p.stack, sort_order: i, published: true,
+        show_in_portfolio: true, show_in_clients: false, show_in_reviews: true,
       });
     }
     console.log(`✓ Seeded ${projects.length} projects`);

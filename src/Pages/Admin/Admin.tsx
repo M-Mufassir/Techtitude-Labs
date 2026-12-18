@@ -8,8 +8,10 @@ import BlockEditor from "./BlockEditor";
 import { blockSpecs } from "./blocks";
 import CommandPalette from "./CommandPalette";
 import Inbox from "./Inbox";
+import InvoiceManager from "./InvoiceManager";
 import MediaLibrary from "./MediaLibrary";
 import Overview, { type InboxRow } from "./Overview";
+import ProjectManager from "./ProjectManager";
 import ResourceManager from "./ResourceManager";
 import Storage from "./Storage";
 import { adminResources } from "./resources";
@@ -117,6 +119,8 @@ function Dashboard({ user, onLogout }: { user: AdminUser; onLogout: () => void }
   function renderSection() {
     if (!section) return <Overview mode={mode} sections={modeSections} badges={badges} inbox={inbox} onOpen={(sid) => go(mode, sid)} />;
     if (section.kind === "inbox") return <Inbox key={section.id} formType={section.target as "academy" | "studio"} />;
+    if (section.kind === "projects") return <ProjectManager key={section.id} />;
+    if (section.kind === "invoices") return <InvoiceManager key={section.id} />;
     if (section.kind === "media") return <MediaLibrary videoOk />;
     if (section.kind === "storage") return <Storage />;
     if (section.kind === "table") {

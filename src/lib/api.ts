@@ -64,23 +64,39 @@ export interface Testimonial {
   image: string;
   name: string;
   role: string;
+  rating?: number;
   /** Missing on the built-in copy, which is all Academy. */
   side?: "academy" | "studio";
+  projectId?: string;
+}
+
+export interface StudioClient {
+  name?: string;
+  logo?: string;
+  url?: string;
+  projectId?: string;
 }
 
 export const useTestimonials = () =>
   useApi<Testimonial[]>("/api/testimonials", staticTestimonials).filter((t) => (t.side ?? "academy") === "academy");
 
 const noReviews: Testimonial[] = [];
+const noClients: StudioClient[] = [];
 
-/** Reviews added in the dashboard for one side. The starter samples (random portraits) don't count. */
+/** Reviews added in the dashboard for one side (including reviews synced from published studio projects). */
 export const useReviews = (side: "academy" | "studio") =>
   useApi<Testimonial[]>("/api/testimonials", noReviews)
     .filter((t) => (t.side ?? "academy") === side && !t.image?.includes("randomuser.me"))
-    .map((t) => ({ name: t.name, role: t.role, text: t.text, photo: t.image }));
+    .map((t) => ({ name: t.name, role: t.role, text: t.text, photo: t.image, rating: t.rating ?? 5 }));
 export const useTeam = () => useApi<(typeof teamMembersContent[number] & { photoUrl?: string })[]>("/api/team", teamMembersContent);
 export const useFaqs = () => useApi("/api/faqs", coursesFAQs);
 export const useProjects = () => useApi("/api/projects", staticProjects);
+/** Clients shown on /studio: published projects synced with company logos + manually added client logos. */
+export function useStudioClients(): StudioClient[] {
+  const fromApi = useApi<StudioClient[]>("/api/clients", noClients);
+  const fromBlock = useBlock<StudioClient[]>("servicesClients", noClients);
+  return fromApi.length ? fromApi : fromBlock;
+}
 
 // ---------------------------------------------------------------------------------------------
 // Dashboard-edited page sections ("blocks"). One request on app start; every section reads from it.

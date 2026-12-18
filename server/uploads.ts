@@ -113,6 +113,7 @@ export async function storageInfo() {
     (SELECT COUNT(*) FROM testimonials) AS testimonials,
     (SELECT COUNT(*) FROM workshops) AS workshops,
     (SELECT COUNT(*) FROM projects) AS projects,
+    (SELECT COUNT(*) FROM invoices) AS invoices,
     (SELECT COUNT(*) FROM team_members) AS team,
     (SELECT COUNT(*) FROM faqs) AS faqs,
     (SELECT COUNT(*) FROM content_blocks) AS sections`);
